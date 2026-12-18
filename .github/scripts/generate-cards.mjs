@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const USERNAME = process.env.GITHUB_USER;
-const TOKEN = process.env.GITHUB_TOKEN;
+const TOKEN = process.env.GITHUB_TOKEN || '';
 const OUT_DIR = path.resolve('dist');
 
 /**
@@ -17,6 +17,40 @@ const esc = (str = '') =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+
+/**
+ * Official GitHub Linguist colors for REST fallback when GraphQL
+ * user.repositories is restricted by a repo-scoped GITHUB_TOKEN.
+ */
+const GITHUB_LANG_COLORS = {
+  Python: '#3572A5',
+  TypeScript: '#3178c6',
+  JavaScript: '#f1e05a',
+  HTML: '#e34c26',
+  CSS: '#663399',
+  PHP: '#4F5D95',
+  'C++': '#f34b7d',
+  C: '#555555',
+  'C#': '#178600',
+  Java: '#b07219',
+  Shell: '#89e051',
+  Go: '#00ADD8',
+  Rust: '#dea584',
+  Vue: '#41b883',
+  Svelte: '#ff3e00',
+  'Jupyter Notebook': '#DA5B0B',
+  Dockerfile: '#384d54',
+  SCSS: '#c6538c',
+  Makefile: '#427819',
+  CMake: '#DA3434',
+  Kotlin: '#A97BFF',
+  Swift: '#F05138',
+  Dart: '#00B4AB',
+  Ruby: '#701516',
+  Assembly: '#6E4C13',
+  Astro: '#ff5a03',
+  MDX: '#fcb32c',
+};
 
 /**
  * Authentic vector language icons normalized to a 24x24 viewBox.
@@ -71,12 +105,54 @@ const fallbackIcon = (name) => {
   return `<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.9"/><text x="12" y="14.7" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="${fontSize}" font-weight="800" fill="#ffffff">${abbr}</text>`;
 };
 
+async function runGraphQL(query, variables) {
+  if (!TOKEN) return null;
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'MauricioGM1807-profile-svg-generator',
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  const json = await res.json();
+  if (!res.ok || json.errors || !json.data) {
+    return { error: json.errors || res.statusText };
+  }
+  return { data: json.data };
+}
+
+async function fetchRestJSON(url) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'MauricioGM1807-profile-svg-generator',
+  };
+  if (TOKEN) {
+    const authRes = await fetch(url, {
+      headers: { ...headers, Authorization: `Bearer ${TOKEN}` },
+    });
+    if (authRes.ok) return authRes.json();
+    // If the repo-scoped token cannot read a cross-repo user endpoint, retry unauthenticated
+    if (authRes.status !== 401 && authRes.status !== 403) {
+      throw new Error(`REST API ${authRes.status} for ${url}`);
+    }
+  }
+  const pubRes = await fetch(url, { headers });
+  if (!pubRes.ok) {
+    throw new Error(`Public REST API ${pubRes.status} for ${url}`);
+  }
+  return pubRes.json();
+}
+
 /**
- * Fetches live user profile, contribution totals, and public repositories
- * via the GitHub GraphQL API.
+ * Fetches live user profile, contribution totals, and public repositories.
+ * Tries full GraphQL first (works with PATs), and falls back automatically to
+ * minimal GraphQL (for contributionsCollection, compatible with GITHUB_TOKEN)
+ * + public GitHub REST API (for cross-repo public language stats).
  */
 async function fetchGitHubData() {
-  const query = `
+  const fullQuery = `
     query($login: String!) {
       user(login: $login) {
         name
@@ -112,21 +188,79 @@ async function fetchGitHubData() {
     }
   `;
 
-  const res = await fetch('https://api.github.com/graphql', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${TOKEN}`,
-      'Content-Type': 'application/json',
-      'User-Agent': 'MauricioGM1807-profile-svg-generator',
-    },
-    bo16D6-B1CAdy: JSON.stringify({ query, variables: { login: USERNAME } }),
-  });
-
-  const json = await res.json();
-  if (!res.ok || json.errors || !json.data?.user) {
-    throw new Error(`GitHub GraphQL API error: ${JSON.stringify(json.errors || res.statusText)}`);
+  const fullResult = await runGraphQL(fullQuery, { login: USERNAME });
+  if (fullResult?.data?.user) {
+    return fullResult.data.user;
   }
-  return json.data.user;
+
+  console.log(
+    'Full GraphQL user.repositories unavailable with current token; using contributions GraphQL + REST API fallback.'
+  );
+
+  // Minimal GraphQL query (same scope used by Platane/snk with GITHUB_TOKEN)
+  const contribQuery = `
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar { totalContributions }
+        }
+      }
+    }
+  `;
+  const contribResult = await runGraphQL(contribQuery, { login: USERNAME });
+  const totalContributions =
+    contribResult?.data?.user?.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+
+  // Fetch user profile & public owned repositories via GitHub REST API
+  const userRest = await fetchRestJSON(`https://api.github.com/users/${encodeURIComponent(USERNAME)}`);
+  const reposRest = await fetchRestJSON(
+    `https://api.github.com/users/${encodeURIComponent(USERNAME)}/repos?type=owner&sort=pushed&per_page=100`
+  );
+
+  const nonForkRepos = (Array.isArray(reposRest) ? reposRest : []).filter((r) => !r.fork && !r.private);
+
+  const repoNodes = await Promise.all(
+    nonForkRepos.map(async (repo) => {
+      let langBytes = {};
+      try {
+        langBytes = await fetchRestJSON(repo.languages_url);
+      } catch {
+        langBytes = {};
+      }
+      const edges = Object.entries(langBytes)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .map(([name, size]) => ({
+          size,
+          node: { name, color: GITHUB_LANG_COLORS[name] || '#64748b' },
+        }));
+
+      return {
+        name: repo.name,
+        stargazerCount: repo.stargazers_count || 0,
+        pushedAt: repo.pushed_at,
+        primaryLanguage: repo.language
+          ? { name: repo.language, color: GITHUB_LANG_COLORS[repo.language] || '#64748b' }
+          : null,
+        languages: { edges },
+      };
+    })
+  );
+
+  return {
+    name: userRest.name || userRest.login,
+    login: userRest.login,
+    bio: userRest.bio,
+    avatarUrl: userRest.avatar_url,
+    followers: { totalCount: userRest.followers || 0 },
+    contributionsCollection: {
+      contributionCalendar: { totalContributions },
+    },
+    repositories: {
+      totalCount: nonForkRepos.length,
+      nodes: repoNodes,
+    },
+  };
 }
 
 /**
@@ -147,7 +281,7 @@ async function fetchAvatarBase64(url) {
 
 /**
  * Aggregates real language bytes, primary-language repo counts, stars,
- * and recently pushed repositories from the GraphQL response.
+ * and recently pushed repositories.
  */
 export function computeStats(user) {
   const repos = user.repositories?.nodes || [];
@@ -158,7 +292,7 @@ export function computeStats(user) {
     for (const edge of repo.languages?.edges || []) {
       const name = edge.node?.name;
       if (!name) continue;
-      const color = edge.node.color || '#64748b';
+      const color = edge.node.color || GITHUB_LANG_COLORS[name] || '#64748b';
       const prev = langMap.get(name) || { name, color, size: 0, repos: 0 };
       prev.size += edge.size || 0;
       langMap.set(name, prev);
@@ -168,7 +302,7 @@ export function computeStats(user) {
       if (!langMap.has(primary)) {
         langMap.set(primary, {
           name: primary,
-          color: repo.primaryLanguage.color || '#64748b',
+          color: repo.primaryLanguage.color || GITHUB_LANG_COLORS[primary] || '#64748b',
           size: 0,
           repos: 0,
         });
@@ -192,7 +326,9 @@ export function computeStats(user) {
       };
     });
 
-  const recentRepos = repos.slice(0, 3).map((r) => r.name);
+  const ownerLogin = (user.login || USERNAME || '').toLowerCase();
+  const projectRepos = repos.filter((r) => (r.name || '').toLowerCase() !== ownerLogin);
+  const recentRepos = (projectRepos.length > 0 ? projectRepos : repos).slice(0, 3).map((r) => r.name);
 
   return {
     name: user.name || user.login,
@@ -260,7 +396,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
   const hudCx = 688;
   const hudCy = 204;
 
-  // Split name into 1-2 lines and adjust font size if unusually long
   const nameParts = stats.name.trim().split(/\s+/);
   const splitIdx = nameParts.length > 1 ? Math.ceil(nameParts.length / 2) : 1;
   const line1 = nameParts.slice(0, splitIdx).join(' ');
@@ -271,7 +406,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
   const line2Y = line1Y + Math.round(nameFontSize * 1.15);
 
   const topLangs = stats.languages.slice(0, 3).map((l) => l.name).join('  /  ') || 'Developer';
-  const topLangs = stats.languages.slice(0, 3).map((l) => l.name).join('  /  ') || 'Software Engineering';
   const bioLines = wrapText(stats.bio, 54, 2);
 
   const metricItems = [
@@ -307,8 +441,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     <radialGradient id="avatarCoreGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
       <stop offset="68%" stop-color="#3b82f6" stop-opacity="0.04"/>
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
-      <stop offset="70%" stop-color="#3b82f6" stop-opacity="0.05"/>
       <stop offset="100%" stop-color="#050914" stop-opacity="0"/>
     </radialGradient>
 
@@ -331,14 +463,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     <!-- Holographic halftone dot mask for the floating avatar -->
     <pattern id="holoDotPattern" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
       <circle cx="1.75" cy="1.75" r="1.2" fill="#ffffff"/>
-      <rect width="4" height="4" fill="#0f172a" fill-opacity="0.35"/>
-      <circle cx="2" cy="2" r="1.28" fill="#dbeafe"/>
-    </pattern>
-
-    <!-- Holographic halftone dot mask for the avatar -->
-    <pattern id="holoDotPattern" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-      <rect width="3.5" height="3.5" fill="#1e293b"/>
-      <circle cx="1.75" cy="1.75" r="1.28" fill="#ffffff"/>
     </pattern>
 
     <mask id="holoAvatarMask">
@@ -350,7 +474,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     </clipPath>
     <clipPath id="hudAvatarClip">
       <circle cx="${hudCx}" cy="${hudCy}" r="88"/>
-      <circle cx="${hudCx}" cy="${hudCy}" r="86"/>
     </clipPath>
   </defs>
 
@@ -363,16 +486,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     @keyframes cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
     @keyframes holoPulse { 0%, 100% { opacity: 0.88; } 50% { opacity: 1; } }
-    .ring-ticks { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 60s linear infinite; }
-    .status-pulse { animation: statusPulse 2.8s ease-in-out infinite; }
-    .scan-bar { animation: scanMove 5.5s ease-in-out infinite; }
-    @keyframes cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    @keyframes statusPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-    @keyframes scanMove {
-      0%, 100% { transform: translateY(-76px); opacity: 0.15; }
-      50% { transform: translateY(76px); opacity: 0.55; }
-    }
   </style>
 
   <g clip-path="url(#idClip)">
@@ -382,17 +495,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
 
     <!-- Header bar -->
     <text x="48" y="44" class="mono" font-size="11.5" fill="#64748b" letter-spacing="2.6">LIVING IDENTITY</text>
-    <!-- Corner HUD registration brackets -->
-    <g fill="none" stroke="#1e3a5f" stroke-width="1.2" stroke-opacity="0.75">
-      <path d="M 18 30 L 18 18 L 30 18"/>
-      <path d="M ${W - 30} 18 L ${W - 18} 18 L ${W - 18} 30"/>
-      <path d="M 18 ${H - 30} L 18 ${H - 18} L 30 ${H - 18}"/>
-      <path d="M ${W - 30} ${H - 18} L ${W - 18} ${H - 18} L ${W - 18} ${H - 30}"/>
-    </g>
-
-    <!-- Header bar -->
-    <circle class="status-pulse" cx="48" cy="40" r="3" fill="#38bdf8"/>
-    <text x="60" y="44" class="mono" font-size="11.5" fill="#64748b" letter-spacing="2.6">LIVING IDENTITY</text>
     <text x="852" y="44" text-anchor="end" class="mono" font-size="11.5" fill="#64748b" letter-spacing="1.2">@${esc(stats.login)}</text>
 
     <!-- Left Identity Block -->
@@ -402,13 +504,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     ${
       line2
         ? `<text x="46" y="${line2Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots)" stroke="#94a3b8" stroke-width="0.7" letter-spacing="1">${esc(line2)}</text>`
-    <!-- Subtle ambient text glow + dot-matrix name -->
-    <text x="46" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="none" stroke="#3b82f6" stroke-opacity="0.22" stroke-width="3.2" letter-spacing="1">${esc(line1)}</text>
-    <text x="46" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots)" stroke="#94a3b8" stroke-width="0.95" letter-spacing="1">${esc(line1)}</text>
-    ${
-      line2
-        ? `<text x="46" y="${line2Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="none" stroke="#3b82f6" stroke-opacity="0.22" stroke-width="3.2" letter-spacing="1">${esc(line2)}</text>
-    <text x="46" y="${line2Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots)" stroke="#94a3b8" stroke-width="0.95" letter-spacing="1">${esc(line2)}</text>`
         : ''
     }
 
@@ -433,43 +528,8 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
           : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="38" font-weight="800" fill="#93c5fd">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
       }
     </g>
-    <!-- Right HUD Orbital Hologram -->
-    <circle cx="${hudCx}" cy="${hudCy}" r="144" fill="url(#avatarCoreGlow)"/>
 
-    <!-- Cardinal crosshair ticks -->
-    <g stroke="#3b82f6" stroke-opacity="0.4" stroke-width="1">
-      <line x1="${hudCx}" y1="${hudCy - 156}" x2="${hudCx}" y2="${hudCy - 148}"/>
-      <line x1="${hudCx}" y1="${hudCy + 148}" x2="${hudCx}" y2="${hudCy + 156}"/>
-      <line x1="${hudCx - 156}" y1="${hudCy}" x2="${hudCx - 148}" y2="${hudCy}"/>
-      <line x1="${hudCx + 148}" y1="${hudCy}" x2="${hudCx + 156}" y2="${hudCy}"/>
-    </g>
-
-    <!-- Rotating orbital rings -->
-    <g class="ring-cw">
-      <circle cx="${hudCx}" cy="${hudCy}" r="144" fill="none" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.35" stroke-dasharray="64 20 12 24 88 26"/>
-      <circle cx="${hudCx}" cy="${hudCy - 144}" r="2.2" fill="#38bdf8" opacity="0.85"/>
-    </g>
-    <g class="ring-ccw">
-      <circle cx="${hudCx}" cy="${hudCy}" r="127" fill="none" stroke="#818cf8" stroke-width="1.35" stroke-opacity="0.55" stroke-dasharray="48 52 22 38"/>
-      <circle cx="${hudCx + 127}" cy="${hudCy}" r="2" fill="#818cf8" opacity="0.9"/>
-    </g>
-    <circle class="ring-ticks" cx="${hudCx}" cy="${hudCy}" r="108" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-opacity="0.22" stroke-dasharray="2 12"/>
-
-    <!-- Center avatar disc with dot-matrix hologram mask + scanline -->
-    <circle cx="${hudCx}" cy="${hudCy}" r="91" fill="#060b18" stroke="#1e3a5f" stroke-width="1.2"/>
-    <g clip-path="url(#hudAvatarClip)">
-      <rect x="${hudCx - 90}" y="${hudCy - 90}" width="180" height="180" fill="#060b18"/>
-      ${
-        avatarDataUri
-          ? `<image href="${avatarDataUri}" x="${hudCx - 86}" y="${hudCy - 86}" width="172" height="172" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask)" opacity="0.94"/>`
-          : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="38" font-weight="800" fill="#93c5fd">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
-      }
-      <rect x="${hudCx - 88}" y="${hudCy - 88}" width="176" height="176" fill="#38bdf8" fill-opacity="0.06"/>
-      <rect class="scan-bar" x="${hudCx - 90}" y="${hudCy - 14}" width="180" height="28" fill="url(#scanSweep)"/>
-    </g>
-    <circle cx="${hudCx}" cy="${hudCy}" r="86" fill="none" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.35"/>
-
-    <!-- Divider and Real GraphQL Metrics -->
+    <!-- Divider and Real Metrics -->
     <line x1="48" y1="364" x2="852" y2="364" stroke="url(#dividerGrad)" stroke-width="1"/>
     ${metricsMarkup}
   </g>
@@ -487,7 +547,6 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
   const cy = 274;
   const rand = mulberry32(1807);
 
-  // Deterministic starfield with subtle CSS twinkle on selected stars
   let stars = '';
   for (let i = 0; i < 110; i++) {
     const x = Math.round(rand() * (W - 28) + 14);
@@ -514,8 +573,6 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
     const radius = Math.max(15, Math.min(25, Math.round(14 + lang.rawPct * 0.28)));
     const dur = 28 + i * 11;
 
-    // Distribute starting angles across all 4 quadrants using the golden angle
-    // so planets never cluster or overlap at t=0.
     const theta0 = i * 2.399963 + 0.72;
     const steps = 36;
     const kfFrames = [];
@@ -548,7 +605,6 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
     const iconScale = iconBox / 24;
     const iconOffset = -iconBox / 2;
 
-    // Moons representing repositories whose primaryLanguage is this language
     let moons = '';
     const moonCount = Math.min(lang.repos, 4);
     if (moonCount > 0) {
@@ -559,12 +615,10 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
         const mx = (moonOrbitR * Math.cos(angle)).toFixed(1);
         const my = (moonOrbitR * Math.sin(angle)).toFixed(1);
         moonDots += `<circle cx="${mx}" cy="${my}" r="2.1" fill="#e2e8f0" opacity="0.9"/>`;
-        moonDots += `<circle cx="${mx}" cy="${my}" r="2.2" fill="#e2e8f0" opacity="0.92"/>`;
       }
       const moonDur = 9 + i * 2;
       moons = `
         <g style="animation: moonSpin ${moonDur}s linear infinite;">
-          <circle r="${moonOrbitR}" fill="none" stroke="#cbd5e1" stroke-width="0.5" stroke-opacity="0.16" stroke-dasharray="1.5 3"/>
           ${moonDots}
         </g>`;
     }
@@ -573,7 +627,6 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
       <g class="planet-${i}" transform="translate(${x0}, ${y0})">
         <circle r="${radius}" fill="${esc(lang.color)}"/>
         <circle r="${radius}" fill="url(#${gradId})"/>
-        <circle r="${radius}" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.7"/>
         <g transform="translate(${iconOffset.toFixed(2)}, ${iconOffset.toFixed(2)}) scale(${iconScale.toFixed(3)})">
           ${icon}
         </g>
@@ -582,10 +635,9 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
       </g>`;
   });
 
-  // Comets representing the most recently pushed public repositories
   const cometSlots = [
     { x1: 310, y1: 96, x2: 396, y2: 118, tx: 406, ty: 115, anchor: 'start', cls: 'comet-0' },
-    { x1: 28, y1: 150, x2: 78, y2: 164, tx: 88, ty: 160, anchor: 'start', cls: 'comet-1' },
+    { x1: 28, y1: 108, x2: 76, y2: 120, tx: 86, ty: 117, anchor: 'start', cls: 'comet-1' },
     { x1: 632, y1: 82, x2: 706, y2: 102, tx: 716, ty: 99, anchor: 'start', cls: 'comet-2' },
   ];
 
@@ -599,9 +651,6 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
       <g class="${slot.cls}">
         <line x1="${slot.x1}" y1="${slot.y1}" x2="${slot.x2}" y2="${slot.y2}" stroke="url(#cometTail)" stroke-width="1.8" stroke-linecap="round"/>
         <circle cx="${slot.x2}" cy="${slot.y2}" r="3.1" fill="#ffffff"/>
-        <line x1="${slot.x1}" y1="${slot.y1}" x2="${slot.x2}" y2="${slot.y2}" stroke="url(#cometTail)" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="${slot.x2}" cy="${slot.y2}" r="3.4" fill="#ffffff"/>
-        <circle cx="${slot.x2}" cy="${slot.y2}" r="7" fill="#ffffff" fill-opacity="0.16"/>
         <text x="${slot.tx}" y="${slot.ty}" text-anchor="${slot.anchor}" class="mono" font-size="11.5" fill="#cbd5e1">${esc(label)}</text>
       </g>`;
   });
@@ -677,8 +726,8 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
 }
 
 async function main() {
-  if (!USERNAME || !TOKEN) {
-    throw new Error('Missing GITHUB_USER or GITHUB_TOKEN environment variables.');
+  if (!USERNAME) {
+    throw new Error('Missing GITHUB_USER environment variable.');
   }
 
   const user = await fetchGitHubData();
@@ -708,7 +757,6 @@ async function main() {
   });
 }
 
-// Run only when executed directly as CLI entrypoint
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   main().catch((err) => {
     console.error(err);
