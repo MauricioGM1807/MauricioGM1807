@@ -99,13 +99,9 @@
 - **Web Full-Stack & Data:** `TypeScript` · `JavaScript` · `Next.js` · `Node.js` · `PHP` · `MySQL` · `HTML / CSS`
 - **Tooling & Environment:** `Python` · `C#` · `Linux` · `Git` · `GitHub`
 
-<div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/tech-stack-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/tech-stack-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/tech-stack-dark.svg" width="570" alt="Stack by Domain" />
-  </picture>
-</div>
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=c,cpp,cs,python,php,ts,js,nodejs,nextjs,html,css,mysql,arduino,linux,git,github" alt="Languages and Tools" />
+</p>
 
 <br />
 

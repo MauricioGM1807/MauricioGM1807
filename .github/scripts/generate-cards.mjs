@@ -1419,116 +1419,6 @@ export function generateContributionSnakeSVG(stats, mode = 'dark') {
 </svg>`;
 }
 
-/**
- * Reads backtick-delimited stack items from README.md (Stack by Domain)
- * and merges them with languages automatically detected from GitHub repos.
- */
-async function buildTechStackItems(stats) {
-  const items = [];
-  const seen = new Set();
-
-  const pushItem = (rawName, colorOverride = '') => {
-    const normalized = rawName.trim().replace(/^FPGA Architectures$/i, 'FPGA');
-    if (!normalized) return;
-    const key = normalized.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    const color =
-      colorOverride ||
-      GITHUB_LANG_COLORS[normalized] ||
-      Object.entries(GITHUB_LANG_COLORS).find(([k]) => k.toLowerCase() === key)?.[1] ||
-      '#3b82f6';
-    items.push({ name: normalized, color });
-  };
-
-  try {
-    const readme = await fs.readFile(path.resolve('README.md'), 'utf8');
-    const stackLines = readme
-      .split('\n')
-      .filter((line) => /^\s*-\s+\*\*[^*]+:\*\*/.test(line));
-    for (const line of stackLines) {
-      const codeMatches = line.matchAll(/`([^`]+)`/g);
-      for (const m of codeMatches) {
-        const parts = m[1].split('/').map((s) => s.trim()).filter(Boolean);
-        for (const p of parts) {
-          pushItem(p);
-        }
-      }
-    }
-  } catch {
-    // Fallback cleanly to detected repository languages when no README is present
-  }
-
-  for (const lang of stats.languages) {
-    pushItem(lang.name, lang.color);
-  }
-
-  return items;
-}
-
-/**
- * 8. Self-hosted Dynamic Tech Stack Grid SVG (zero external icon services).
- */
-export function generateTechStackSVG(items, mode = 'dark') {
-  const t = THEMES[mode];
-  const cols = items.length <= 8 ? Math.max(1, items.length) : 7;
-  const rows = Math.max(1, Math.ceil(items.length / cols));
-  const tileSize = 54;
-  const pitchX = 78;
-  const pitchY = 82;
-  const padX = 24;
-  const padY = 12;
-  const W = padX * 2 + (cols - 1) * pitchX + tileSize;
-  const H = padY * 2 + (rows - 1) * pitchY + tileSize + 18;
-
-  let tileDefs = '';
-  let tilesMarkup = '';
-
-  items.forEach((item, i) => {
-    const row = Math.floor(i / cols);
-    const col = i % cols;
-    const itemsInRow = row === rows - 1 ? items.length - row * cols : cols;
-    const rowWidth = (itemsInRow - 1) * pitchX + tileSize;
-    const rowStartX = Math.round((W - rowWidth) / 2);
-    const x = rowStartX + col * pitchX;
-    const y = padY + row * pitchY;
-
-    const icon =
-      LANG_ICONS[item.name] ||
-      Object.entries(LANG_ICONS).find(([k]) => k.toLowerCase() === item.name.toLowerCase())?.[1] ||
-      fallbackIcon(item.name);
-
-    const gradId = `tg-${mode}-${i}`;
-    tileDefs += `
-    <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="${esc(item.color)}" stop-opacity="0.96"/>
-      <stop offset="100%" stop-color="#050914" stop-opacity="${mode === 'dark' ? '0.45' : '0.28'}"/>
-    </linearGradient>`;
-
-    const label = item.name.length > 11 ? `${item.name.slice(0, 10)}.` : item.name;
-    const iconCenterOffset = (tileSize - 31) / 2;
-
-    tilesMarkup += `
-      <g>
-        <rect x="${x}" y="${y}" width="${tileSize}" height="${tileSize}" rx="13" fill="${esc(item.color)}"/>
-        <rect x="${x}" y="${y}" width="${tileSize}" height="${tileSize}" rx="13" fill="url(#${gradId})"/>
-        <rect x="${x + 0.6}" y="${y + 0.6}" width="${tileSize - 1.2}" height="${tileSize - 1.2}" rx="12.4" fill="none" stroke="#ffffff" stroke-opacity="${mode === 'dark' ? '0.18' : '0.28'}" stroke-width="1"/>
-        <g transform="translate(${(x + iconCenterOffset).toFixed(1)}, ${(y + iconCenterOffset).toFixed(1)}) scale(1.29)">${icon}</g>
-        <text x="${x + tileSize / 2}" y="${y + tileSize + 15}" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="${t.textSecondary}">${esc(label)}</text>
-      </g>`;
-  });
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Tech Stack">
-  <defs>
-    ${tileDefs}
-  </defs>
-  <style>
-    .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
-  </style>
-  ${tilesMarkup}
-</svg>`;
-}
-
 async function writeDualTheme(baseName, generatorFn) {
   await fs.writeFile(path.join(OUT_DIR, `${baseName}-dark.svg`), generatorFn('dark'), 'utf8');
   await fs.writeFile(path.join(OUT_DIR, `${baseName}-light.svg`), generatorFn('light'), 'utf8');
@@ -1565,10 +1455,6 @@ async function main() {
 
   // Custom HUD contribution snake matching our palette
   await writeDualTheme('contribution-snake', (m) => generateContributionSnakeSVG(stats, m));
-
-  // Self-hosted dynamic tech stack grid (parsed from README + detected repo languages)
-  const techStackItems = await buildTechStackItems(stats);
-  await writeDualTheme('tech-stack', (m) => generateTechStackSVG(techStackItems, m));
 
   // Clickable pinned project cards
   const cardRepos = [...stats.pinnedRepos];
