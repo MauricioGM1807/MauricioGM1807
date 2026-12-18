@@ -656,8 +656,16 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
       <circle cx="2" cy="2" r="1.3" fill="${mode === 'dark' ? '#e2e8f0' : '#0f172a'}"/>
     </pattern>
 
+    <filter id="holoContrast-${mode}">
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.55" intercept="-0.18"/>
+        <feFuncG type="linear" slope="1.55" intercept="-0.18"/>
+        <feFuncB type="linear" slope="1.55" intercept="-0.18"/>
+      </feComponentTransfer>
+    </filter>
+
     <pattern id="holoDotPattern-${mode}" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-      <circle cx="1.75" cy="1.75" r="1.22" fill="#ffffff"/>
+      <circle cx="1.75" cy="1.75" r="1.42" fill="#ffffff"/>
     </pattern>
 
     <mask id="holoAvatarMask-${mode}">
@@ -685,11 +693,11 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
     @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
     @keyframes holoAppear {
       0% { opacity: 0; transform: scale(0.88); }
-      100% { opacity: 0.88; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1); }
     }
     @keyframes holoBreath {
-      0%, 100% { opacity: 0.78; transform: scale(0.975); }
-      50% { opacity: 0.94; transform: scale(1.025); }
+      0%, 100% { opacity: 0.92; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.025); }
     }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
@@ -727,7 +735,7 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
     )
     .join('')}
 
-  <!-- Right HUD Orbital Avatar (balanced translucent hologram) -->
+  <!-- Right HUD Orbital Avatar (crisp white halftone dots, transparent background) -->
   <circle cx="${hudCx}" cy="${hudCy}" r="174" fill="url(#hudAura-${mode})"/>
   <circle class="ring-outer" cx="${hudCx}" cy="${hudCy}" r="158" fill="none" stroke="${t.accent}" stroke-width="0.85" stroke-opacity="0.24" stroke-dasharray="3 12"/>
   <g class="ring-cw">
@@ -743,7 +751,7 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
     ${t.avatarBackdrop ? `<circle cx="${hudCx}" cy="${hudCy}" r="98" fill="#0f172a" fill-opacity="0.9"/>` : ''}
     ${
       avatarDataUri
-        ? `<image href="${avatarDataUri}" x="${hudCx - 98}" y="${hudCy - 98}" width="196" height="196" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask-${mode})" opacity="0.88"/>`
+        ? `<image href="${avatarDataUri}" x="${hudCx - 98}" y="${hudCy - 98}" width="196" height="196" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask-${mode})" ${mode === 'dark' ? `filter="url(#holoContrast-${mode})"` : ''} opacity="1"/>`
         : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="42" font-weight="800" fill="${t.accent}">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
     }
   </g>
@@ -860,45 +868,68 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
       </g>`;
   });
 
-  // Minimalist fire/glow + smoke-wake comets sweeping cleanly through open corners
-  const cometConfigs = [
-    { sx: 24, sy: 98, ex: 300, ey: 38, dur: 13, delay: -5, tailDx: -84, tailDy: 18 },
-    { sx: 28, sy: 422, ex: 308, ey: 486, dur: 16, delay: -8, tailDx: -84, tailDy: -19 },
-    { sx: 530, sy: 38, ex: 792, ey: 98, dur: 12, delay: -3, tailDx: -80, tailDy: -18 },
+  // Fast, varied-speed comets actually streaking across the solar system with flickering fire & smoke wakes
+  const cometRand = mulberry32(4291);
+  const cometRoutes = [
+    { sx: -30, sy: 122, ex: 845, ey: 44 },
+    { sx: -30, sy: 442, ex: 840, ey: 298 },
+    { sx: 845, sy: 175, ex: -30, ey: 342 },
   ];
 
   let cometKeyframes = '';
   let comets = '';
   stats.recentRepos.forEach((repoName, idx) => {
-    const cfg = cometConfigs[idx];
-    if (!cfg) return;
+    const route = cometRoutes[idx];
+    if (!route) return;
     const label = repoName.length > 22 ? `${repoName.slice(0, 20)}...` : repoName;
-    const midX = Math.round((cfg.sx + cfg.ex) * 0.45);
-    const midY = Math.round((cfg.sy + cfg.ey) * 0.45);
+    const dur = (6.2 + cometRand() * 4.4).toFixed(1);
+    const delay = -(cometRand() * parseFloat(dur)).toFixed(1);
+
+    const dx = route.ex - route.sx;
+    const dy = route.ey - route.sy;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    // Tail points backward opposite to velocity (ux, uy)
+    const smokeX = (-ux * 108).toFixed(1);
+    const smokeY = (-uy * 108).toFixed(1);
+    const fireX = (-ux * 62).toFixed(1);
+    const fireY = (-uy * 62).toFixed(1);
+    const spark1X = (-ux * 28 - uy * 3).toFixed(1);
+    const spark1Y = (-uy * 28 + ux * 3).toFixed(1);
+    const spark2X = (-ux * 52 + uy * 2.5).toFixed(1);
+    const spark2Y = (-uy * 52 - ux * 2.5).toFixed(1);
+
+    // Label stays readable next to head (left if moving leftwards, right if moving rightwards)
+    const labelAnchor = ux < 0 ? 'end' : 'start';
+    const labelX = ux < 0 ? -14 : 14;
+    const midX = Math.round(route.sx + dx * 0.42);
+    const midY = Math.round(route.sy + dy * 0.42);
 
     cometKeyframes += `
-    .comet-fly-${idx} { animation: cometSweep-${idx} ${cfg.dur}s ease-in-out ${cfg.delay}s infinite; }
+    .comet-fly-${idx} { animation: cometSweep-${idx} ${dur}s linear ${delay}s infinite; }
     @keyframes cometSweep-${idx} {
-      0% { transform: translate(${cfg.sx}px, ${cfg.sy}px); opacity: 0; }
-      10% { opacity: 1; }
-      88% { opacity: 1; }
-      100% { transform: translate(${cfg.ex}px, ${cfg.ey}px); opacity: 0; }
+      0% { transform: translate(${route.sx}px, ${route.sy}px); opacity: 0; }
+      8% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translate(${route.ex}px, ${route.ey}px); opacity: 0; }
     }`;
 
     comets += `
       <g class="comet-fly-${idx}" transform="translate(${midX}, ${midY})">
         <!-- Diffused smoke/dust wake -->
-        <line x1="${Math.round(cfg.tailDx * 1.15)}" y1="${Math.round(cfg.tailDy * 1.15)}" x2="0" y2="0" stroke="url(#cometSmoke-${mode})" stroke-width="7" stroke-linecap="round"/>
-        <!-- Bright plasma core trail -->
-        <line x1="${Math.round(cfg.tailDx * 0.72)}" y1="${Math.round(cfg.tailDy * 0.72)}" x2="0" y2="0" stroke="url(#cometTail-${mode})" stroke-width="2.4" stroke-linecap="round"/>
-        <!-- Trailing ember sparks -->
-        <circle cx="${Math.round(cfg.tailDx * 0.36)}" cy="${Math.round(cfg.tailDy * 0.36) - 2}" r="1.1" fill="${t.accent}" opacity="0.75"/>
-        <circle cx="${Math.round(cfg.tailDx * 0.62)}" cy="${Math.round(cfg.tailDy * 0.62) + 2}" r="0.9" fill="#facc15" opacity="0.65"/>
-        <!-- Glowing head -->
-        <circle cx="0" cy="0" r="8.5" fill="${t.accent}" fill-opacity="0.22"/>
-        <circle cx="0" cy="0" r="4.8" fill="#fef08a" fill-opacity="0.45"/>
-        <circle cx="0" cy="0" r="3.1" fill="${t.cometColor}"/>
-        <text x="13" y="5" class="mono" font-size="14.5" font-weight="600" fill="${t.textPrimary}">${esc(label)}</text>
+        <line x1="${smokeX}" y1="${smokeY}" x2="0" y2="0" stroke="url(#cometSmoke-${mode})" stroke-width="8" stroke-linecap="round"/>
+        <!-- Flickering minimalist fire/plasma trail -->
+        <g class="comet-flame">
+          <line x1="${fireX}" y1="${fireY}" x2="0" y2="0" stroke="url(#cometTail-${mode})" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${spark1X}" cy="${spark1Y}" r="1.3" fill="#facc15" opacity="0.85"/>
+          <circle cx="${spark2X}" cy="${spark2Y}" r="1" fill="${t.accent}" opacity="0.75"/>
+        </g>
+        <!-- Glowing comet head -->
+        <circle class="comet-core" cx="0" cy="0" r="9.5" fill="${t.accent}" fill-opacity="0.24"/>
+        <circle cx="0" cy="0" r="5.2" fill="#fde047" fill-opacity="0.55"/>
+        <circle cx="0" cy="0" r="3.2" fill="${t.cometColor}"/>
+        <text x="${labelX}" y="5" text-anchor="${labelAnchor}" class="mono" font-size="14.5" font-weight="600" fill="${t.textPrimary}">${esc(label)}</text>
       </g>`;
   });
 
@@ -942,6 +973,10 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
     }
     @keyframes sunPulse { 0%, 100% { opacity: 0.86; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.035); } }
     @keyframes moonSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .comet-flame { animation: flameFlicker 0.38s ease-in-out infinite alternate; }
+    .comet-core { animation: headPulse 0.6s ease-in-out infinite alternate; }
+    @keyframes flameFlicker { from { opacity: 0.75; transform: scale(0.94); } to { opacity: 1; transform: scale(1.08); } }
+    @keyframes headPulse { from { opacity: 0.18; transform: scale(0.9); } to { opacity: 0.34; transform: scale(1.18); } }
     ${orbitKeyframes}
     ${cometKeyframes}
   </style>
@@ -969,41 +1004,42 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
  */
 export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
-  const W = 820;
-  const H = 285;
-  const hubX = 446;
-  const hubY = 148;
-
-  const metroLangs = stats.languages.slice(0, 4);
-  const yStart = 72;
-  const yStep = metroLangs.length > 1 ? 50 : 0;
+  const metroLangs = stats.languages.slice(0, 8);
+  const count = metroLangs.length;
+  const yStart = 68;
+  const yStep = count <= 4 ? 50 : count <= 6 ? 45 : 40;
+  const H = Math.max(255, yStart + Math.max(0, count - 1) * yStep + 86);
+  const W = 640;
+  const hubX = 398;
+  const hubY = Math.round(yStart + ((Math.max(1, count) - 1) * yStep) / 2);
 
   let linesMarkup = '';
   const lightBgLangs = new Set(['JavaScript', 'Shell', 'MDX']);
 
   metroLangs.forEach((lang, i) => {
     const yLine = yStart + i * yStep;
-    const bendX = 326 + (metroLangs.length - 1 - i) * 14;
-    const rightBendX = 566 - (metroLangs.length - 1 - i) * 14;
+    const distFromMid = Math.abs(i - (count - 1) / 2);
+    const bendX = Math.round(310 - distFromMid * 8);
+    const rightBendX = Math.round(486 + distFromMid * 8);
     const color = lang.color || t.accentBlue;
     const icon = LANG_ICONS[lang.name] || fallbackIcon(lang.name);
 
-    const pathD = `M 152 ${yLine} L ${bendX} ${yLine} L ${hubX} ${hubY} L ${rightBendX} ${yLine} L 798 ${yLine}`;
+    const pathD = `M 158 ${yLine} L ${bendX} ${yLine} L ${hubX} ${hubY} L ${rightBendX} ${yLine} L ${W - 16} ${yLine}`;
 
-    const stationRepo = (lang.repoNames && lang.repoNames[0]) || stats.recentRepos[i] || '';
-    const stationLabel = stationRepo.length > 20 ? `${stationRepo.slice(0, 18)}...` : stationRepo;
-    const stationX = 240 + (i % 2) * 30;
+    const stationRepo = (lang.repoNames && lang.repoNames[0]) || stats.recentRepos[i % Math.max(1, stats.recentRepos.length)] || '';
+    const stationLabel = stationRepo.length > 18 ? `${stationRepo.slice(0, 16)}...` : stationRepo;
+    const stationX = 232 + (i % 2) * 22;
 
-    const dur = 5.4 + i * 1.1;
-    const begin = -(i * 1.6);
+    const dur = 4.6 + (i % 4) * 0.9;
+    const begin = -(i * 1.3);
     const pillLabel = `${lang.name.toUpperCase().slice(0, 10)} ${lang.pctLabel}`;
     const pillTextColor = lightBgLangs.has(lang.name) ? '#0f172a' : '#ffffff';
 
     linesMarkup += `
       <path d="${pathD}" fill="none" stroke="${esc(color)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.88"/>
-      <rect x="14" y="${yLine - 14}" width="142" height="28" rx="14" fill="${esc(color)}"/>
-      <g transform="translate(22, ${yLine - 8}) scale(0.68)">${icon}</g>
-      <text x="45" y="${yLine + 4}" class="mono" font-size="11.5" font-weight="700" fill="${pillTextColor}">${esc(pillLabel)}</text>
+      <rect x="12" y="${yLine - 14}" width="150" height="28" rx="14" fill="${esc(color)}"/>
+      <g transform="translate(20, ${yLine - 8}) scale(0.68)">${icon}</g>
+      <text x="42" y="${yLine + 4}" class="mono" font-size="11.2" font-weight="700" fill="${pillTextColor}">${esc(pillLabel)}</text>
 
       ${
         stationLabel
@@ -1032,7 +1068,7 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
     @keyframes hubSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   </style>
 
-  <text x="14" y="28" class="sans" font-size="19" font-weight="700" fill="${t.textPrimary}">Every line is a language, every stop a project</text>
+  <text x="12" y="28" class="sans" font-size="19.5" font-weight="700" fill="${t.textPrimary}">Every line is a language, every stop a project</text>
 
   ${linesMarkup}
 
@@ -1043,10 +1079,10 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
       ? `<image href="${avatarDataUri}" x="${hubX - 25}" y="${hubY - 25}" width="50" height="50" clip-path="url(#metroAvatar-${mode})" preserveAspectRatio="xMidYMid slice"/>`
       : `<text x="${hubX}" y="${hubY + 6}" text-anchor="middle" class="mono" font-size="14" font-weight="800" fill="#ffffff">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
   }
-  <rect x="${hubX - 68}" y="${hubY + 34}" width="136" height="23" rx="11.5" fill="${t.cardFill}" fill-opacity="0.92" stroke="${t.cardBorder}" stroke-width="1"/>
-  <text x="${hubX}" y="${hubY + 49}" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="${t.textPrimary}">@${esc(stats.login)}</text>
+  <rect x="${hubX - 68}" y="${hubY + 34}" width="136" height="24" rx="12" fill="${t.cardFill}" fill-opacity="0.92" stroke="${t.cardBorder}" stroke-width="1"/>
+  <text x="${hubX}" y="${hubY + 50}" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="${t.textPrimary}">@${esc(stats.login)}</text>
 
-  <text x="14" y="${H - 10}" class="mono" font-size="13" fill="${t.textSecondary}" fill-opacity="0.72">${stats.contributions} contributions · ${stats.repoCount} public repositories · ${stats.languages.length} active languages</text>
+  <text x="12" y="${H - 12}" class="mono" font-size="13.5" fill="${t.textSecondary}" fill-opacity="0.72">${stats.contributions} contributions · ${stats.repoCount} public repositories · ${stats.languages.length} active languages</text>
 </svg>`;
 }
 
