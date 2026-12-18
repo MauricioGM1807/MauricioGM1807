@@ -20,7 +20,6 @@ const esc = (str = '') =>
 
 /**
  * Authentic vector language icons normalized to a 24x24 viewBox.
- * Uses crisp geometric paths modeled after Simple Icons / Devicon marks.
  */
 const LANG_ICONS = {
   Python:
@@ -28,7 +27,7 @@ const LANG_ICONS = {
   TypeScript:
     '<rect x="3" y="3" width="18" height="18" rx="2.6" fill="#ffffff" fill-opacity="0.96"/><path fill="#235a97" d="M11.65 11.82H9.35v6.68H7.57v-6.68H5.3V10.3h6.35v1.52zm6.82 4.49c0 1.46-1.1 2.34-2.97 2.34-1.12 0-2.16-.28-2.9-.77v-1.64c.74.56 1.73.92 2.74.92.85 0 1.32-.28 1.32-.75 0-.47-.37-.7-1.45-1.14-1.57-.63-2.58-1.34-2.58-2.79 0-1.48 1.15-2.41 2.94-2.41.94 0 1.84.2 2.52.53v1.57c-.67-.41-1.48-.65-2.34-.65-.77 0-1.26.27-1.26.73 0 .45.41.69 1.55 1.14 1.62.63 2.43 1.34 2.43 2.82z"/>',
   JavaScript:
-    '<rect x="3" y="3" width="18" height="18" rx="2.6" fill="#0f172a" fill-opacity="0.9"/><path fill="#f7df1e" d="M12.35 16.58c0 1.48-.87 2.16-2.14 2.16-.95 0-1.68-.47-2.06-1.18l1.24-.75c.23.4.47.74.96.74.47 0 .77-.19.77-.9v-4.8h1.23v4.73zm6.22-.16c0 1.44-1.08 2.32-2.72 2.32-1.28 0-2.18-.57-2.67-1.43l1.23-.73c.33.54.77.93 1.5.93.64 0 1.05-.31 1.05-.75 0-.52-.42-.71-1.16-1.03l-.4-.17c-1.14-.49-1.91-1.1-1.91-2.39 0-1.19.91-2.1 2.34-2.1 1.01 0 1.74.35 2.26 1.27l-1.22.78c-.27-.48-.56-.67-1.04-.67-.47 0-.77.3-.77.67 0 .47.3.66 1.02.97l.4.17c1.35.58 2.11 1.17 2.11 2.46z"/>',
+    '<rect x="3" y="3" width="18" height="18" rx="2.6" fill="#0f172a" fill-opacity="0.92"/><path fill="#f7df1e" d="M12.35 16.58c0 1.48-.87 2.16-2.14 2.16-.95 0-1.68-.47-2.06-1.18l1.24-.75c.23.4.47.74.96.74.47 0 .77-.19.77-.9v-4.8h1.23v4.73zm6.22-.16c0 1.44-1.08 2.32-2.72 2.32-1.28 0-2.18-.57-2.67-1.43l1.23-.73c.33.54.77.93 1.5.93.64 0 1.05-.31 1.05-.75 0-.52-.42-.71-1.16-1.03l-.4-.17c-1.14-.49-1.91-1.1-1.91-2.39 0-1.19.91-2.1 2.34-2.1 1.01 0 1.74.35 2.26 1.27l-1.22.78c-.27-.48-.56-.67-1.04-.67-.47 0-.77.3-.77.67 0 .47.3.66 1.02.97l.4.17c1.35.58 2.11 1.17 2.11 2.46z"/>',
   HTML:
     '<path fill="#ffffff" d="M4.2 3.1l1.42 15.86L12 20.9l6.38-1.94L19.8 3.1H4.2zm12.56 5.14H9.28l.2 2.17h7.08l-.58 6.08-3.98 1.11-3.98-1.11-.27-3.04h1.98l.14 1.54 2.13.58 2.13-.58.23-2.46H7.61L7.07 6.26h9.86l-.17 1.98z"/>',
   CSS:
@@ -120,7 +119,7 @@ async function fetchGitHubData() {
       'Content-Type': 'application/json',
       'User-Agent': 'MauricioGM1807-profile-svg-generator',
     },
-    body: JSON.stringify({ query, variables: { login: USERNAME } }),
+    bo16D6-B1CAdy: JSON.stringify({ query, variables: { login: USERNAME } }),
   });
 
   const json = await res.json();
@@ -132,7 +131,6 @@ async function fetchGitHubData() {
 
 /**
  * Downloads the user's GitHub avatar and converts it to a Base64 data URI.
- * GitHub's image proxy blocks external URLs referenced from inside an <img> SVG.
  */
 async function fetchAvatarBase64(url) {
   if (!url) return '';
@@ -272,6 +270,7 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
   const line1Y = line2 ? 168 : 196;
   const line2Y = line1Y + Math.round(nameFontSize * 1.15);
 
+  const topLangs = stats.languages.slice(0, 3).map((l) => l.name).join('  /  ') || 'Developer';
   const topLangs = stats.languages.slice(0, 3).map((l) => l.name).join('  /  ') || 'Software Engineering';
   const bioLines = wrapText(stats.bio, 54, 2);
 
@@ -300,36 +299,38 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     </linearGradient>
 
     <radialGradient id="hudAura" cx="76%" cy="44%" r="36%">
-      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.24"/>
-      <stop offset="55%" stop-color="#818cf8" stop-opacity="0.08"/>
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#818cf8" stop-opacity="0.07"/>
       <stop offset="100%" stop-color="#050914" stop-opacity="0"/>
     </radialGradient>
 
     <radialGradient id="avatarCoreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
+      <stop offset="68%" stop-color="#3b82f6" stop-opacity="0.04"/>
       <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
       <stop offset="70%" stop-color="#3b82f6" stop-opacity="0.05"/>
       <stop offset="100%" stop-color="#050914" stop-opacity="0"/>
     </radialGradient>
 
     <linearGradient id="dividerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.3"/>
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.35"/>
       <stop offset="15%" stop-color="#334155" stop-opacity="0.85"/>
       <stop offset="85%" stop-color="#334155" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.3"/>
-    </linearGradient>
-
-    <linearGradient id="scanSweep" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.35"/>
     </linearGradient>
 
     <pattern id="fineGrid" width="36" height="36" patternUnits="userSpaceOnUse">
-      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1e293b" stroke-width="0.6" stroke-opacity="0.38"/>
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1e293b" stroke-width="0.6" stroke-opacity="0.34"/>
     </pattern>
 
     <!-- Halftone dot-matrix fill for typography -->
     <pattern id="nameDots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="#cbd5e1"/>
+    </pattern>
+
+    <!-- Holographic halftone dot mask for the floating avatar -->
+    <pattern id="holoDotPattern" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
+      <circle cx="1.75" cy="1.75" r="1.2" fill="#ffffff"/>
       <rect width="4" height="4" fill="#0f172a" fill-opacity="0.35"/>
       <circle cx="2" cy="2" r="1.28" fill="#dbeafe"/>
     </pattern>
@@ -348,6 +349,7 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
       <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18"/>
     </clipPath>
     <clipPath id="hudAvatarClip">
+      <circle cx="${hudCx}" cy="${hudCy}" r="88"/>
       <circle cx="${hudCx}" cy="${hudCy}" r="86"/>
     </clipPath>
   </defs>
@@ -357,6 +359,10 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
     .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 38s linear infinite; }
     .ring-ccw { transform-origin: ${hudCx}px ${hudCy}px; animation: ccw 24s linear infinite; }
+    .holo-pulse { animation: holoPulse 6s ease-in-out infinite; }
+    @keyframes cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes holoPulse { 0%, 100% { opacity: 0.88; } 50% { opacity: 1; } }
     .ring-ticks { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 60s linear infinite; }
     .status-pulse { animation: statusPulse 2.8s ease-in-out infinite; }
     .scan-bar { animation: scanMove 5.5s ease-in-out infinite; }
@@ -374,6 +380,8 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     <rect width="${W}" height="${H}" fill="url(#fineGrid)"/>
     <rect width="${W}" height="${H}" fill="url(#hudAura)"/>
 
+    <!-- Header bar -->
+    <text x="48" y="44" class="mono" font-size="11.5" fill="#64748b" letter-spacing="2.6">LIVING IDENTITY</text>
     <!-- Corner HUD registration brackets -->
     <g fill="none" stroke="#1e3a5f" stroke-width="1.2" stroke-opacity="0.75">
       <path d="M 18 30 L 18 18 L 30 18"/>
@@ -390,6 +398,10 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
     <!-- Left Identity Block -->
     <text x="48" y="108" class="mono" font-size="12" fill="#3b82f6" letter-spacing="3.2">HELLO, WORLD. I'M</text>
 
+    <text x="46" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots)" stroke="#94a3b8" stroke-width="0.7" letter-spacing="1">${esc(line1)}</text>
+    ${
+      line2
+        ? `<text x="46" y="${line2Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots)" stroke="#94a3b8" stroke-width="0.7" letter-spacing="1">${esc(line2)}</text>`
     <!-- Subtle ambient text glow + dot-matrix name -->
     <text x="46" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="none" stroke="#3b82f6" stroke-opacity="0.22" stroke-width="3.2" letter-spacing="1">${esc(line1)}</text>
     <text x="46" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots)" stroke="#94a3b8" stroke-width="0.95" letter-spacing="1">${esc(line1)}</text>
@@ -409,6 +421,18 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
       )
       .join('')}
 
+    <!-- Right HUD Orbital Hologram (floating halftone avatar inside open rings) -->
+    <circle cx="${hudCx}" cy="${hudCy}" r="144" fill="url(#avatarCoreGlow)"/>
+    <circle class="ring-cw" cx="${hudCx}" cy="${hudCy}" r="144" fill="none" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.32" stroke-dasharray="64 20 12 24 88 26"/>
+    <circle class="ring-ccw" cx="${hudCx}" cy="${hudCy}" r="127" fill="none" stroke="#818cf8" stroke-width="1.3" stroke-opacity="0.52" stroke-dasharray="48 52 22 38"/>
+
+    <g class="holo-pulse" clip-path="url(#hudAvatarClip)" style="mix-blend-mode: screen;">
+      ${
+        avatarDataUri
+          ? `<image href="${avatarDataUri}" x="${hudCx - 88}" y="${hudCy - 88}" width="176" height="176" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask)" opacity="0.95"/>`
+          : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="38" font-weight="800" fill="#93c5fd">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
+      }
+    </g>
     <!-- Right HUD Orbital Hologram -->
     <circle cx="${hudCx}" cy="${hudCy}" r="144" fill="url(#avatarCoreGlow)"/>
 
@@ -534,6 +558,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
         const angle = (m * (2 * Math.PI)) / moonCount + 0.65;
         const mx = (moonOrbitR * Math.cos(angle)).toFixed(1);
         const my = (moonOrbitR * Math.sin(angle)).toFixed(1);
+        moonDots += `<circle cx="${mx}" cy="${my}" r="2.1" fill="#e2e8f0" opacity="0.9"/>`;
         moonDots += `<circle cx="${mx}" cy="${my}" r="2.2" fill="#e2e8f0" opacity="0.92"/>`;
       }
       const moonDur = 9 + i * 2;
@@ -572,6 +597,8 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
     const label = repoName.length > maxLen ? `${repoName.slice(0, maxLen - 2)}...` : repoName;
     comets += `
       <g class="${slot.cls}">
+        <line x1="${slot.x1}" y1="${slot.y1}" x2="${slot.x2}" y2="${slot.y2}" stroke="url(#cometTail)" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="${slot.x2}" cy="${slot.y2}" r="3.1" fill="#ffffff"/>
         <line x1="${slot.x1}" y1="${slot.y1}" x2="${slot.x2}" y2="${slot.y2}" stroke="url(#cometTail)" stroke-width="2" stroke-linecap="round"/>
         <circle cx="${slot.x2}" cy="${slot.y2}" r="3.4" fill="#ffffff"/>
         <circle cx="${slot.x2}" cy="${slot.y2}" r="7" fill="#ffffff" fill-opacity="0.16"/>
