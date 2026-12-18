@@ -477,7 +477,7 @@ export function computeStats(user, pinnedRepos = [], trafficViews = null) {
   return {
     name: user.name || user.login,
     login: user.login,
-    bio: (user.bio || 'On the public internet').trim(),
+    bio: (user.bio || '').trim(),
     repoCount: user.repositories?.totalCount ?? repos.length,
     totalStars,
     contributions: user.contributionsCollection?.contributionCalendar?.totalContributions ?? 0,
@@ -602,10 +602,10 @@ export function generateActionPillSVG(label, iconKind, accentHex, mode = 'dark')
  */
 export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
-  const W = 900;
-  const H = 450;
-  const hudCx = 686;
-  const hudCy = 192;
+  const W = 860;
+  const H = 420;
+  const hudCx = 660;
+  const hudCy = 184;
 
   const nameParts = stats.name.trim().split(/\s+/);
   const splitIdx = nameParts.length > 1 ? Math.ceil(nameParts.length / 2) : 1;
@@ -613,26 +613,27 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
   const line2 = nameParts.slice(splitIdx).join(' ');
   const longestLen = Math.max(line1.length, line2.length);
   const nameFontSize = longestLen > 12 ? Math.max(36, Math.round(54 * (12 / longestLen))) : 54;
-  const line1Y = line2 ? 156 : 186;
+  const line1Y = line2 ? 152 : 182;
   const line2Y = line1Y + Math.round(nameFontSize * 1.15);
 
   const topLangs = stats.languages.slice(0, 3).map((l) => l.name).join('  /  ') || 'Developer';
-  const bioLines = wrapText(stats.bio, 54, 2);
+  const langY = line2 ? 276 : 248;
+  const bioLines = stats.bio ? wrapText(stats.bio, 50, 2) : [];
 
   const metricItems = [
-    { label: 'REPOSITORIES', value: stats.repoCount, x: 24, dotX: 204, delay: '0.1s' },
-    { label: 'STARS', value: stats.totalStars, x: 242, dotX: 422, delay: '0.2s' },
-    { label: 'CONTRIBUTIONS', value: stats.contributions, x: 460, dotX: 640, delay: '0.3s' },
-    { label: 'FOLLOWERS', value: stats.followers, x: 678, dotX: 858, delay: '0.4s' },
+    { label: 'REPOSITORIES', value: stats.repoCount, x: 20, dotX: 196, delay: '0.1s' },
+    { label: 'STARS', value: stats.totalStars, x: 232, dotX: 408, delay: '0.2s' },
+    { label: 'CONTRIBUTIONS', value: stats.contributions, x: 444, dotX: 620, delay: '0.3s' },
+    { label: 'FOLLOWERS', value: stats.followers, x: 656, dotX: 832, delay: '0.4s' },
   ];
 
   const metricsMarkup = metricItems
     .map(
       (m) => `
       <g class="fade-up" style="animation-delay: ${m.delay};">
-        <text x="${m.x}" y="384" class="mono" font-size="10.5" fill="${t.textMuted}" letter-spacing="2.1">${m.label}</text>
-        <text x="${m.x}" y="422" class="sans" font-size="31" font-weight="600" fill="${t.textPrimary}">${esc(m.value)}</text>
-        <circle cx="${m.dotX}" cy="380" r="2.8" fill="${t.accentBlue}"/>
+        <text x="${m.x}" y="356" class="mono" font-size="11.5" font-weight="600" fill="${t.textSecondary}" fill-opacity="0.72" letter-spacing="2">${m.label}</text>
+        <text x="${m.x}" y="396" class="sans" font-size="33" font-weight="600" fill="${t.textPrimary}">${esc(m.value)}</text>
+        <circle cx="${m.dotX}" cy="352" r="3" fill="${t.accent}"/>
       </g>`
     )
     .join('');
@@ -640,24 +641,38 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Living Identity for ${esc(stats.name)}">
   <defs>
     <radialGradient id="hudAura-${mode}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="${t.accentBlue}" stop-opacity="${mode === 'dark' ? '0.26' : '0.15'}"/>
-      <stop offset="55%" stop-color="${t.accentIndigo}" stop-opacity="${mode === 'dark' ? '0.10' : '0.06'}"/>
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="${mode === 'dark' ? '0.24' : '0.16'}"/>
+      <stop offset="45%" stop-color="${t.accentBlue}" stop-opacity="${mode === 'dark' ? '0.20' : '0.12'}"/>
+      <stop offset="78%" stop-color="${t.accentIndigo}" stop-opacity="${mode === 'dark' ? '0.07' : '0.04'}"/>
       <stop offset="100%" stop-color="${t.accentBlue}" stop-opacity="0"/>
     </radialGradient>
 
+    <radialGradient id="gridFade-${mode}" cx="52%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="70%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+
+    <mask id="gridMask-${mode}">
+      <rect width="${W}" height="${H}" fill="url(#gridFade-${mode})"/>
+    </mask>
+
+    <pattern id="subtleHudGrid-${mode}" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="${t.accentBlue}" stroke-width="0.65" stroke-opacity="${mode === 'dark' ? '0.16' : '0.12'}"/>
+    </pattern>
+
     <linearGradient id="dividerGrad-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${t.divider}" stop-opacity="0"/>
-      <stop offset="12%" stop-color="${t.divider}" stop-opacity="0.75"/>
-      <stop offset="88%" stop-color="${t.divider}" stop-opacity="0.75"/>
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="${t.divider}" stop-opacity="0.75"/>
       <stop offset="100%" stop-color="${t.divider}" stop-opacity="0"/>
     </linearGradient>
 
     <pattern id="nameDots-${mode}" width="4" height="4" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.25" fill="${t.nameDotColor}"/>
+      <circle cx="2" cy="2" r="1.35" fill="${mode === 'dark' ? '#f1f5f9' : '#0f172a'}"/>
     </pattern>
 
     <pattern id="holoDotPattern-${mode}" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-      <circle cx="1.75" cy="1.75" r="1.25" fill="#ffffff"/>
+      <circle cx="1.75" cy="1.75" r="1.3" fill="#ffffff"/>
     </pattern>
 
     <mask id="holoAvatarMask-${mode}">
@@ -665,30 +680,30 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
     </mask>
 
     <clipPath id="hudAvatarClip-${mode}">
-      <circle cx="${hudCx}" cy="${hudCy}" r="106"/>
+      <circle cx="${hudCx}" cy="${hudCy}" r="102"/>
     </clipPath>
   </defs>
 
   <style>
     .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
     .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
-    .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 30s linear infinite; }
-    .ring-ccw { transform-origin: ${hudCx}px ${hudCy}px; animation: ccw 20s linear infinite; }
-    .ring-outer { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 48s linear infinite; }
+    .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 28s linear infinite; }
+    .ring-ccw { transform-origin: ${hudCx}px ${hudCy}px; animation: ccw 19s linear infinite; }
+    .ring-outer { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 46s linear infinite; }
     .holo-avatar {
       transform-origin: ${hudCx}px ${hudCy}px;
-      animation: holoAppear 1s ease-out forwards, holoBreath 5s ease-in-out 1s infinite;
+      animation: holoAppear 1s ease-out forwards, holoBreath 4.8s ease-in-out 1s infinite;
     }
-    .fade-up { animation: fadeUp 0.85s ease-out both; }
+    .fade-up { animation: fadeUp 0.8s ease-out both; }
     .eyebrow-glow { animation: eyebrowPulse 3.5s ease-in-out infinite; }
     @keyframes cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
     @keyframes holoAppear {
       0% { opacity: 0; transform: scale(0.88); }
-      100% { opacity: 0.96; transform: scale(1); }
+      100% { opacity: 0.98; transform: scale(1); }
     }
     @keyframes holoBreath {
-      0%, 100% { opacity: 0.86; transform: scale(0.975); }
+      0%, 100% { opacity: 0.88; transform: scale(0.975); }
       50% { opacity: 1; transform: scale(1.03); }
     }
     @keyframes fadeUp {
@@ -696,58 +711,61 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes eyebrowPulse {
-      0%, 100% { opacity: 0.7; }
+      0%, 100% { opacity: 0.78; }
       50% { opacity: 1; }
     }
   </style>
 
+  <!-- Soft fading technical grid for depth without a solid card box -->
+  <rect width="${W}" height="${H}" fill="url(#subtleHudGrid-${mode})" mask="url(#gridMask-${mode})"/>
+
   <!-- Header -->
-  <text x="24" y="34" class="mono fade-up" font-size="11.5" fill="${t.textMuted}" letter-spacing="2.6">LIVING IDENTITY</text>
-  <text x="876" y="34" text-anchor="end" class="mono fade-up" font-size="11.5" fill="${t.textMuted}" letter-spacing="1.2">@${esc(stats.login)}</text>
+  <text x="20" y="32" class="mono fade-up" font-size="12" font-weight="600" fill="${t.textSecondary}" fill-opacity="0.7" letter-spacing="2.6">LIVING IDENTITY</text>
+  <text x="${W - 20}" y="32" text-anchor="end" class="mono fade-up" font-size="12" font-weight="600" fill="${t.textSecondary}" fill-opacity="0.7" letter-spacing="1.2">@${esc(stats.login)}</text>
 
   <!-- Left Identity Block -->
-  <text x="24" y="96" class="mono eyebrow-glow" font-size="12" fill="${t.accentBlue}" letter-spacing="3.2">HELLO, WORLD. I'M</text>
+  <text x="20" y="92" class="mono eyebrow-glow" font-size="12.5" font-weight="600" fill="${t.accent}" letter-spacing="3.2">HELLO, WORLD. I'M</text>
 
   <g class="fade-up" style="animation-delay: 0.12s;">
-    <text x="22" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots-${mode})" stroke="${t.nameStroke}" stroke-width="0.7" letter-spacing="1">${esc(line1)}</text>
+    <text x="18" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots-${mode})" stroke="${mode === 'dark' ? '#93c5fd' : '#1e293b'}" stroke-width="0.75" letter-spacing="1">${esc(line1)}</text>
     ${
       line2
-        ? `<text x="22" y="${line2Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots-${mode})" stroke="${t.nameStroke}" stroke-width="0.7" letter-spacing="1">${esc(line2)}</text>`
+        ? `<text x="18" y="${line2Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots-${mode})" stroke="${mode === 'dark' ? '#93c5fd' : '#1e293b'}" stroke-width="0.75" letter-spacing="1">${esc(line2)}</text>`
         : ''
     }
   </g>
 
-  <text x="24" y="282" class="mono fade-up" style="animation-delay: 0.24s;" font-size="17" fill="${t.textSecondary}" letter-spacing="0.4">${esc(topLangs)}</text>
+  <text x="20" y="${langY}" class="mono fade-up" style="animation-delay: 0.24s;" font-size="17.5" font-weight="600" fill="${t.textPrimary}" letter-spacing="0.4">${esc(topLangs)}</text>
   ${bioLines
     .map(
       (line, idx) =>
-        `<text x="24" y="${310 + idx * 19}" class="mono fade-up" style="animation-delay: 0.32s;" font-size="12.5" fill="${t.textMuted}">${esc(line)}</text>`
+        `<text x="20" y="${langY + 28 + idx * 19}" class="mono fade-up" style="animation-delay: 0.32s;" font-size="13" fill="${t.textSecondary}" fill-opacity="0.78">${esc(line)}</text>`
     )
     .join('')}
 
-  <!-- Right Larger Animated HUD Orbital Avatar (clean, no radar/laser clutter) -->
-  <circle cx="${hudCx}" cy="${hudCy}" r="188" fill="url(#hudAura-${mode})"/>
-  <circle class="ring-outer" cx="${hudCx}" cy="${hudCy}" r="170" fill="none" stroke="${t.accent}" stroke-width="0.9" stroke-opacity="0.25" stroke-dasharray="3 13"/>
+  <!-- Right HUD Orbital Avatar -->
+  <circle cx="${hudCx}" cy="${hudCy}" r="184" fill="url(#hudAura-${mode})"/>
+  <circle class="ring-outer" cx="${hudCx}" cy="${hudCy}" r="164" fill="none" stroke="${t.accent}" stroke-width="1" stroke-opacity="0.34" stroke-dasharray="3 12"/>
   <g class="ring-cw">
-    <circle cx="${hudCx}" cy="${hudCy}" r="154" fill="none" stroke="${t.accentBlue}" stroke-width="1.25" stroke-opacity="0.44" stroke-dasharray="74 22 14 24 96 28"/>
-    <circle cx="${hudCx}" cy="${hudCy - 154}" r="2.8" fill="${t.accent}"/>
+    <circle cx="${hudCx}" cy="${hudCy}" r="148" fill="none" stroke="${t.accentBlue}" stroke-width="1.5" stroke-opacity="0.62" stroke-dasharray="74 22 14 24 96 28"/>
+    <circle cx="${hudCx}" cy="${hudCy - 148}" r="3.2" fill="${t.accent}"/>
   </g>
   <g class="ring-ccw">
-    <circle cx="${hudCx}" cy="${hudCy}" r="136" fill="none" stroke="${t.accentIndigo}" stroke-width="1.5" stroke-opacity="0.6" stroke-dasharray="54 50 24 38"/>
-    <circle cx="${hudCx + 136}" cy="${hudCy}" r="2.4" fill="${t.accentIndigo}"/>
+    <circle cx="${hudCx}" cy="${hudCy}" r="131" fill="none" stroke="${t.accentIndigo}" stroke-width="1.65" stroke-opacity="0.75" stroke-dasharray="54 50 24 38"/>
+    <circle cx="${hudCx + 131}" cy="${hudCy}" r="2.8" fill="${t.accentIndigo}"/>
   </g>
 
   <g class="holo-avatar" clip-path="url(#hudAvatarClip-${mode})" style="${t.avatarBlend}">
-    ${t.avatarBackdrop ? `<circle cx="${hudCx}" cy="${hudCy}" r="106" fill="#0f172a" fill-opacity="0.92"/>` : ''}
+    ${t.avatarBackdrop ? `<circle cx="${hudCx}" cy="${hudCy}" r="102" fill="#0f172a" fill-opacity="0.94"/>` : ''}
     ${
       avatarDataUri
-        ? `<image href="${avatarDataUri}" x="${hudCx - 106}" y="${hudCy - 106}" width="212" height="212" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask-${mode})" opacity="0.98"/>`
+        ? `<image href="${avatarDataUri}" x="${hudCx - 102}" y="${hudCy - 102}" width="204" height="204" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask-${mode})" opacity="0.98"/>`
         : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="44" font-weight="800" fill="${t.accent}">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
     }
   </g>
 
   <!-- Divider and Real Metrics -->
-  <line x1="24" y1="350" x2="876" y2="350" stroke="url(#dividerGrad-${mode})" stroke-width="1"/>
+  <line x1="20" y1="324" x2="${W - 20}" y2="324" stroke="url(#dividerGrad-${mode})" stroke-width="1"/>
   ${metricsMarkup}
 </svg>`;
 }
@@ -757,23 +775,23 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
  */
 export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
-  const W = 900;
-  const H = 560;
-  const cx = 450;
-  const cy = 290;
+  const W = 860;
+  const H = 530;
+  const cx = 430;
+  const cy = 262;
   const rand = mulberry32(1807);
 
   // Two-tier animated starfield: twinkling dust + soft 4-point hero stars
   let stars = '';
   for (let i = 0; i < 110; i++) {
     const x = Math.round(rand() * (W - 28) + 14);
-    const y = Math.round(rand() * (H - 28) + 14);
-    const r = (rand() * 1.2 + 0.4).toFixed(2);
-    const baseOp = mode === 'dark' ? rand() * 0.55 + 0.16 : rand() * 0.25 + 0.08;
-    if (i % 11 === 0) {
+    const y = Math.round(rand() * (H - 34) + 14);
+    const r = (rand() * 1.25 + 0.45).toFixed(2);
+    const baseOp = mode === 'dark' ? rand() * 0.55 + 0.18 : rand() * 0.25 + 0.10;
+    if (i % 10 === 0) {
       const sDelay = (rand() * 4).toFixed(1);
       stars += `<g class="hero-star" style="transform-origin: ${x}px ${y}px; animation-delay: -${sDelay}s;">
-        <path d="M ${x} ${y - 4.2} L ${x + 1.1} ${y - 1.1} L ${x + 4.2} ${y} L ${x + 1.1} ${y + 1.1} L ${x} ${y + 4.2} L ${x - 1.1} ${y + 1.1} L ${x - 4.2} ${y} L ${x - 1.1} ${y - 1.1} Z" fill="${t.starColor}" opacity="${(baseOp + 0.2).toFixed(2)}"/>
+        <path d="M ${x} ${y - 4.5} L ${x + 1.2} ${y - 1.2} L ${x + 4.5} ${y} L ${x + 1.2} ${y + 1.2} L ${x} ${y + 4.5} L ${x - 1.2} ${y + 1.2} L ${x - 4.5} ${y} L ${x - 1.2} ${y - 1.2} Z" fill="${t.starColor}" opacity="${(baseOp + 0.25).toFixed(2)}"/>
       </g>`;
     } else {
       const twkClasses = ['twk-a', 'twk-b', 'twk-c', ''];
@@ -784,9 +802,9 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   }
 
   const count = stats.languages.length;
-  // Minimum rx=186 (ry=95) guarantees >= 15px clearance above the Sun rim even at 12 o'clock
-  const minRx = 186;
-  const maxRx = count <= 4 ? 364 : 398;
+  // Minimum rx=176 (ry=93) guarantees clean clearance around the Sun rim
+  const minRx = 176;
+  const maxRx = count <= 4 ? 350 : 382;
   const stepRx = count > 1 ? (maxRx - minRx) / (count - 1) : 0;
 
   let orbitRings = '';
@@ -796,11 +814,10 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 
   stats.languages.forEach((lang, i) => {
     const rx = Math.round(minRx + i * stepRx);
-    const ry = Math.round(rx * 0.51);
-    const radius = Math.max(16, Math.min(25, Math.round(15 + lang.rawPct * 0.28)));
-    const dur = 30 + i * 9;
+    const ry = Math.round(rx * 0.53);
+    const radius = Math.max(19, Math.min(28, Math.round(18 + lang.rawPct * 0.3)));
+    const dur = 34 + i * 8;
 
-    // Even angular distribution at t=0 so no two planets bunch together
     const theta0 = -Math.PI / 2 + (i * (2 * Math.PI)) / Math.max(1, count) + 0.42;
     const steps = 36;
     const kfFrames = [];
@@ -821,28 +838,29 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 
     planetGrads += `
     <radialGradient id="${gradId}" cx="34%" cy="28%" r="72%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
-      <stop offset="42%" stop-color="${esc(lang.color)}" stop-opacity="0.96"/>
-      <stop offset="100%" stop-color="#04070e" stop-opacity="${mode === 'dark' ? '0.72' : '0.42'}"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="42%" stop-color="${esc(lang.color)}" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#04070e" stop-opacity="${mode === 'dark' ? '0.68' : '0.38'}"/>
     </radialGradient>`;
 
-    orbitRings += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${t.orbitStroke}" stroke-width="1" stroke-opacity="${t.orbitOpacity}" stroke-dasharray="2.5 5.5"/>`;
+    orbitRings += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${t.orbitStroke}" stroke-width="1" stroke-opacity="${t.orbitOpacity + 0.04}" stroke-dasharray="3 5.5"/>`;
 
     const icon = LANG_ICONS[lang.name] || fallbackIcon(lang.name);
     const iconBox = radius * 1.18;
     const iconScale = iconBox / 24;
     const iconOffset = -iconBox / 2;
 
+    // Visible glowing moons representing repositories with this primary language
     let moons = '';
     const moonCount = Math.min(lang.repos, 4);
     if (moonCount > 0) {
-      const moonOrbitR = radius + 8;
+      const moonOrbitR = radius + 10;
       let moonDots = '';
       for (let m = 0; m < moonCount; m++) {
         const angle = (m * (2 * Math.PI)) / moonCount + 0.65;
         const mx = (moonOrbitR * Math.cos(angle)).toFixed(1);
         const my = (moonOrbitR * Math.sin(angle)).toFixed(1);
-        moonDots += `<circle cx="${mx}" cy="${my}" r="2.2" fill="${t.moonColor}" opacity="0.92"/>`;
+        moonDots += `<circle cx="${mx}" cy="${my}" r="5.5" fill="${t.accent}" fill-opacity="0.22"/><circle cx="${mx}" cy="${my}" r="3" fill="${t.moonColor}" opacity="0.96"/>`;
       }
       const moonDur = 9 + i * 2;
       moons = `<g style="animation: moonSpin ${moonDur}s linear infinite;">${moonDots}</g>`;
@@ -854,15 +872,15 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
         <circle r="${radius}" fill="url(#${gradId})"/>
         <g transform="translate(${iconOffset.toFixed(2)}, ${iconOffset.toFixed(2)}) scale(${iconScale.toFixed(3)})">${icon}</g>
         ${moons}
-        <text y="${radius + 19}" text-anchor="middle" class="mono" font-size="14" font-weight="600" fill="${t.textPrimary}">${esc(lang.name)} ${esc(lang.pctLabel)}</text>
+        <text y="${radius + 20}" text-anchor="middle" class="mono" font-size="15.5" font-weight="700" fill="${t.textPrimary}">${esc(lang.name)} ${esc(lang.pctLabel)}</text>
       </g>`;
   });
 
-  // Comets travel cleanly in the open outer sky corners without crossing planets
+  // Bright, crisp comets sweeping cleanly through open outer sky zones
   const cometConfigs = [
-    { sx: 36, sy: 132, ex: 320, ey: 66, dur: 14, delay: -5, tailDx: -68, tailDy: 16 },
-    { sx: 46, sy: 448, ex: 340, ey: 526, dur: 17, delay: -8, tailDx: -68, tailDy: -18 },
-    { sx: 575, sy: 68, ex: 855, ey: 134, dur: 13, delay: -3, tailDx: -66, tailDy: -15 },
+    { sx: 30, sy: 108, ex: 315, ey: 44, dur: 14, delay: -5, tailDx: -78, tailDy: 17 },
+    { sx: 36, sy: 418, ex: 325, ey: 486, dur: 17, delay: -8, tailDx: -78, tailDy: -18 },
+    { sx: 550, sy: 46, ex: 820, ey: 110, dur: 13, delay: -3, tailDx: -74, tailDy: -17 },
   ];
 
   let cometKeyframes = '';
@@ -878,31 +896,32 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
     .comet-fly-${idx} { animation: cometSweep-${idx} ${cfg.dur}s linear ${cfg.delay}s infinite; }
     @keyframes cometSweep-${idx} {
       0% { transform: translate(${cfg.sx}px, ${cfg.sy}px); opacity: 0; }
-      10% { opacity: 0.96; }
-      85% { opacity: 0.96; }
+      7% { opacity: 1; }
+      92% { opacity: 1; }
       100% { transform: translate(${cfg.ex}px, ${cfg.ey}px); opacity: 0; }
     }`;
 
     comets += `
       <g class="comet-fly-${idx}" transform="translate(${midX}, ${midY})">
-        <line x1="${cfg.tailDx}" y1="${cfg.tailDy}" x2="0" y2="0" stroke="url(#cometTail-${mode})" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="0" cy="0" r="3.4" fill="${t.cometColor}"/>
-        <circle cx="0" cy="0" r="7" fill="${t.cometColor}" fill-opacity="0.18"/>
-        <text x="11" y="4.5" class="mono" font-size="13.5" font-weight="500" fill="${t.textSecondary}">${esc(label)}</text>
+        <line x1="${cfg.tailDx}" y1="${cfg.tailDy}" x2="0" y2="0" stroke="url(#cometTail-${mode})" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="8" fill="${t.accent}" fill-opacity="0.22"/>
+        <circle cx="0" cy="0" r="3.8" fill="${t.cometColor}"/>
+        <text x="12" y="5" class="mono" font-size="14" font-weight="600" fill="${t.textPrimary}">${esc(label)}</text>
       </g>`;
   });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Solar System Language Map for @${esc(stats.login)}">
   <defs>
     <radialGradient id="sunHalo-${mode}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="${t.sunGlow}" stop-opacity="${mode === 'dark' ? '0.45' : '0.32'}"/>
-      <stop offset="42%" stop-color="#d97706" stop-opacity="${mode === 'dark' ? '0.16' : '0.10'}"/>
+      <stop offset="0%" stop-color="${t.sunGlow}" stop-opacity="${mode === 'dark' ? '0.48' : '0.34'}"/>
+      <stop offset="44%" stop-color="#d97706" stop-opacity="${mode === 'dark' ? '0.18' : '0.12'}"/>
       <stop offset="100%" stop-color="${t.sunGlow}" stop-opacity="0"/>
     </radialGradient>
 
     <linearGradient id="cometTail-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${t.cometColor}" stop-opacity="0"/>
-      <stop offset="100%" stop-color="${t.cometColor}" stop-opacity="0.92"/>
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0"/>
+      <stop offset="55%" stop-color="${t.accent}" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="${t.cometColor}" stop-opacity="0.98"/>
     </linearGradient>
 
     <clipPath id="sunAvatar-${mode}">
@@ -930,9 +949,6 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   </style>
 
   ${stars}
-
-  <text x="24" y="34" class="mono" font-size="13.5" font-weight="600" fill="${t.textSecondary}" letter-spacing="2.4">SOLAR SYSTEM · @${esc(stats.login.toUpperCase())}</text>
-
   ${orbitRings}
 
   <circle class="sun-glow" cx="${cx}" cy="${cy}" r="118" fill="url(#sunHalo-${mode})"/>
@@ -946,7 +962,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   ${planets}
   ${comets}
 
-  <text x="${W - 24}" y="${H - 14}" text-anchor="end" class="mono" font-size="11.5" fill="${t.textMuted}">planets = languages · moons = repos · comets = recent pushes</text>
+  <text x="${W - 18}" y="${H - 18}" text-anchor="end" class="mono" font-size="13" fill="${t.textSecondary}" fill-opacity="0.72">planets = languages · moons = repos · comets = recent pushes</text>
 </svg>`;
 }
 

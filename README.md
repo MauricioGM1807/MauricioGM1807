@@ -150,13 +150,9 @@
 </div>
 
 <p align="center">
-  Open to <strong>embedded systems</strong>, <strong>robotics</strong>, and <strong>full-stack engineering</strong> roles or technical collaborations.
+  Feel free to reach out for projects, opportunities, or collaboration.
 </p>
 
 <div align="center">
   <a href="mailto:mgomezmarquez1807@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" height="34" alt="Email" /></picture></a>&nbsp;&nbsp;<a href="https://linkedin.com/in/mgomezm" target="_blank"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" height="34" alt="LinkedIn" /></picture></a>
 </div>
-
-<p align="center">
-  <sub>Direct: <a href="mailto:mgomezmarquez1807@gmail.com">mgomezmarquez1807@gmail.com</a></sub>
-</p>
