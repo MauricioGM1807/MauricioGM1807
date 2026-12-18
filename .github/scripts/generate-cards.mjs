@@ -7,8 +7,7 @@ const TOKEN = process.env.GITHUB_TOKEN || '';
 const OUT_DIR = path.resolve('dist');
 
 /**
- * Escapes XML special characters so arbitrary GitHub profile strings
- * (bios, names, repo names) never break SVG markup.
+ * Escapes XML special characters so arbitrary GitHub strings never break SVG markup.
  */
 const esc = (str = '') =>
   String(str)
@@ -19,8 +18,7 @@ const esc = (str = '') =>
     .replace(/'/g, '&#39;');
 
 /**
- * Official GitHub Linguist colors for REST fallback when GraphQL
- * user.repositories is restricted by a repo-scoped GITHUB_TOKEN.
+ * Official GitHub Linguist colors for REST / HTML fallback.
  */
 const GITHUB_LANG_COLORS = {
   Python: '#3572A5',
@@ -86,23 +84,73 @@ const LANG_ICONS = {
     '<path fill="#ffffff" d="M3 4.5h3.6L12 13.8l5.4-9.3H21L12 20 3 4.5z"/><path fill="#35495e" d="M6.6 4.5H10l2 3.5 2-3.5h3.4L12 13.8 6.6 4.5z"/>',
   Svelte:
     '<path fill="#ffffff" d="M17.9 4.2c-1.4-2-4.2-2.6-6.3-1.3L7.2 5.7c-1.4.9-2.2 2.5-2 4.2.1.7.4 1.3.8 1.9-.4.6-.6 1.3-.5 2.1.1 1.2.8 2.3 1.9 2.9 1.4 2 4.2 2.6 6.3 1.3l4.4-2.8c1.4-.9 2.2-2.5 2-4.2-.1-.7-.4-1.3-.8-1.9.4-.6.6-1.3.5-2.1-.1-1.2-.8-2.3-1.9-2.9zm-2.5 11.1l-4.4 2.8c-1 .6-2.4.3-3-.7-.2-.4-.3-.8-.2-1.2l.1-.5.4.3c.9.6 1.9 1 3 1.1l.3.1v.3c0 .3.2.6.5.7.3.1.7 0 .9-.2l3.8-2.4c.5-.3.8-.9.7-1.5-.1-.4-.3-.8-.7-1l-2.8-1.6c-1.1-.6-1.9-1.7-2-3-.1-1.3.5-2.6 1.6-3.3l4.4-2.8c1-.6 2.4-.3 3 .7.2.4.3.8.2 1.2l-.1.5-.4-.3c-.9-.6-1.9-1-3-1.1l-.3-.1v-.3c0-.3-.2-.6-.5-.7-.3-.1-.7 0-.9.2L9.2 9.4c-.5.3-.8.9-.7 1.5.1.4.3.8.7 1l2.8 1.6c1.1.6 1.9 1.7 2 3 .1 1.3-.5 2.6-1.6 3.3z"/>',
-  'Jupyter Notebook':
-    '<ellipse cx="12" cy="12" rx="8.2" ry="3.2" fill="none" stroke="#ffffff" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="8.2" ry="3.2" fill="none" stroke="#ffffff" stroke-width="1.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="8.2" ry="3.2" fill="none" stroke="#ffffff" stroke-width="1.6" transform="rotate(-60 12 12)"/><circle cx="17.6" cy="5.8" r="1.4" fill="#ffffff"/><circle cx="6.2" cy="17.8" r="1.2" fill="#ffffff"/>',
-  Dockerfile:
-    '<path fill="#ffffff" d="M13.5 9.5h2v-2h-2v2zm-2.6 0h2v-2h-2v2zm-2.6 0h2v-2h-2v2zm-2.6 0h2v-2h-2v2zm5.2-2.6h2v-2h-2v2zm-2.6 0h2v-2h-2v2zm11.2 3.3c-.6-.4-1.5-.5-2.3-.3-.2-1-.9-1.8-1.8-2.3l-.4-.2-.2.4c-.4.8-.5 2-.1 2.9-.4.2-.9.4-1.6.4H3.4l-.1.6c-.2 1.8.3 3.7 1.6 4.9 1.2 1.2 3 1.7 5.2 1.7 4.4 0 7.7-2 9.2-5.7.7 0 2.2 0 3-1.4l.2-.3-.4-.3z"/>',
-  SCSS:
-    '<circle cx="12" cy="12" r="8.8" fill="none" stroke="#ffffff" stroke-width="1.5"/><path fill="#ffffff" d="M10.4 15.6c-1.4 0-2.5-.6-2.9-1.6l1.1-.6c.3.6.9.9 1.8.9.9 0 1.4-.4 1.4-.9 0-.6-.5-.8-1.6-1.2-1.4-.5-2.4-1.1-2.4-2.4 0-1.3 1.1-2.2 2.6-2.2 1.2 0 2.1.5 2.6 1.4l-1.1.6c-.3-.5-.8-.8-1.5-.8-.7 0-1.2.3-1.2.8 0 .5.4.7 1.5 1.1 1.5.5 2.5 1.1 2.5 2.5 0 1.4-1.1 2.4-2.8 2.4z"/>',
-  Makefile:
-    '<path fill="#ffffff" d="M12 3.2l1.6 1.5 2.2-.3.7 2.1 2.1.8-.3 2.2 1.5 1.6-1.5 1.6.3 2.2-2.1.8-.7 2.1-2.2-.3L12 20.8l-1.6-1.5-2.2.3-.7-2.1-2.1-.8.3-2.2L4.2 12l1.5-1.6-.3-2.2 2.1-.8.7-2.1 2.2.3L12 3.2zm0 5.1a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/>',
-  CMake:
-    '<path fill="#ffffff" d="M12 3L3.5 19.5l8.1-6.9L12 3z"/><path fill="#cbd5e1" d="M12 3l1.3 11.4 7.2 5.1L12 3z"/><path fill="#94a3b8" d="M3.5 19.5h17l-8.4-5.2-8.6 5.2z"/>',
 };
 
 const fallbackIcon = (name) => {
-  const clean = name.replace(/[^a-zA-Z0-9+#]/g, '');
-  const abbr = esc((clean || name).slice(0, 3).toUpperCase());
+  const clean = (name || 'CODE').replace(/[^a-zA-Z0-9+#]/g, '');
+  const abbr = esc((clean || name || 'COD').slice(0, 3).toUpperCase());
   const fontSize = abbr.length >= 3 ? 7.4 : 9.2;
   return `<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.9"/><text x="12" y="14.7" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="${fontSize}" font-weight="800" fill="#ffffff">${abbr}</text>`;
+};
+
+/**
+ * Color tokens for transparent SVGs in GitHub Dark and Light themes.
+ */
+const THEMES = {
+  dark: {
+    textPrimary: '#f1f5f9',
+    textSecondary: '#cbd5e1',
+    textMuted: '#64748b',
+    accent: '#38bdf8',
+    accentBlue: '#3b82f6',
+    accentIndigo: '#818cf8',
+    nameDotColor: '#cbd5e1',
+    nameStroke: '#94a3b8',
+    divider: '#334155',
+    orbitStroke: '#94a3b8',
+    orbitOpacity: 0.22,
+    starColor: '#e2e8f0',
+    cometColor: '#ffffff',
+    moonColor: '#e2e8f0',
+    sunRim: '#facc15',
+    sunGlow: '#fbbf24',
+    cardFill: '#0f172a',
+    cardFillOpacity: 0.55,
+    cardBorder: '#1e293b',
+    cardBannerBg: '#0b1220',
+    metroTrackBg: '#1e293b',
+    metroStationFill: '#0d1117',
+    metroPulse: '#ffffff',
+    avatarBlend: 'mix-blend-mode: screen;',
+    avatarBackdrop: false,
+  },
+  light: {
+    textPrimary: '#0f172a',
+    textSecondary: '#334155',
+    textMuted: '#64748b',
+    accent: '#0284c7',
+    accentBlue: '#2563eb',
+    accentIndigo: '#4f46e5',
+    nameDotColor: '#1e293b',
+    nameStroke: '#334155',
+    divider: '#cbd5e1',
+    orbitStroke: '#64748b',
+    orbitOpacity: 0.28,
+    starColor: '#475569',
+    cometColor: '#0f172a',
+    moonColor: '#334155',
+    sunRim: '#eab308',
+    sunGlow: '#f59e0b',
+    cardFill: '#f8fafc',
+    cardFillOpacity: 0.85,
+    cardBorder: '#cbd5e1',
+    cardBannerBg: '#e2e8f0',
+    metroTrackBg: '#cbd5e1',
+    metroStationFill: '#ffffff',
+    metroPulse: '#0f172a',
+    avatarBlend: '',
+    avatarBackdrop: true,
+  },
 };
 
 async function runGraphQL(query, variables) {
@@ -133,7 +181,6 @@ async function fetchRestJSON(url) {
       headers: { ...headers, Authorization: `Bearer ${TOKEN}` },
     });
     if (authRes.ok) return authRes.json();
-    // If the repo-scoped token cannot read a cross-repo user endpoint, retry unauthenticated
     if (authRes.status !== 401 && authRes.status !== 403) {
       throw new Error(`REST API ${authRes.status} for ${url}`);
     }
@@ -145,11 +192,70 @@ async function fetchRestJSON(url) {
   return pubRes.json();
 }
 
+async function fetchImageBase64(url) {
+  if (!url) return '';
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'MauricioGM1807-profile-svg-generator' },
+    });
+    if (!res.ok) return '';
+    const contentType = res.headers.get('content-type') || 'image/png';
+    const buf = Buffer.from(await res.arrayBuffer());
+    return `data:${contentType};base64,${buf.toString('base64')}`;
+  } catch {
+    return '';
+  }
+}
+
 /**
- * Fetches live user profile, contribution totals, and public repositories.
- * Tries full GraphQL first (works with PATs), and falls back automatically to
- * minimal GraphQL (for contributionsCollection, compatible with GITHUB_TOKEN)
- * + public GitHub REST API (for cross-repo public language stats).
+ * Extracts pinned repository slugs ("owner/repo") directly from the user's
+ * public GitHub profile HTML so org pins and personal pins stay in sync.
+ */
+async function fetchPinnedRepoPaths(login) {
+  try {
+    const res = await fetch(`https://github.com/${encodeURIComponent(login)}`, {
+      headers: { 'User-Agent': 'MauricioGM1807-profile-svg-generator' },
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const blocks = html.match(/pinned-item-list-item-content[\s\S]*?<\/li>/g) || [];
+    const paths = [];
+    for (const block of blocks) {
+      const m = block.match(/href="\/([^/"]+\/[^/"]+)"/);
+      if (m && m[1] && !paths.includes(m[1])) {
+        paths.push(m[1]);
+      }
+    }
+    return paths;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Checks whether a repository has a custom uploaded Social Preview image
+ * (repository-images.githubusercontent.com) on its GitHub HTML page.
+ */
+async function fetchRepoCustomCover(fullName) {
+  try {
+    const res = await fetch(`https://github.com/${fullName}`, {
+      headers: { 'User-Agent': 'MauricioGM1807-profile-svg-generator' },
+    });
+    if (!res.ok) return '';
+    const html = await res.text();
+    const m = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i);
+    if (m && m[1] && m[1].includes('repository-images.githubusercontent.com')) {
+      return await fetchImageBase64(m[1]);
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Fetches live user profile, contribution totals, owned repositories,
+ * and pinned repositories with optional custom cover previews.
  */
 async function fetchGitHubData() {
   const fullQuery = `
@@ -173,7 +279,11 @@ async function fetchGitHubData() {
           totalCount
           nodes {
             name
+            nameWithOwner
+            url
+            description
             stargazerCount
+            forkCount
             pushedAt
             primaryLanguage { name color }
             languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
@@ -188,102 +298,113 @@ async function fetchGitHubData() {
     }
   `;
 
+  let user = null;
   const fullResult = await runGraphQL(fullQuery, { login: USERNAME });
   if (fullResult?.data?.user) {
-    return fullResult.data.user;
-  }
-
-  console.log(
-    'Full GraphQL user.repositories unavailable with current token; using contributions GraphQL + REST API fallback.'
-  );
-
-  // Minimal GraphQL query (same scope used by Platane/snk with GITHUB_TOKEN)
-  const contribQuery = `
-    query($login: String!) {
-      user(login: $login) {
-        contributionsCollection {
-          contributionCalendar { totalContributions }
+    user = fullResult.data.user;
+  } else {
+    const contribQuery = `
+      query($login: String!) {
+        user(login: $login) {
+          contributionsCollection {
+            contributionCalendar { totalContributions }
+          }
         }
       }
-    }
-  `;
-  const contribResult = await runGraphQL(contribQuery, { login: USERNAME });
-  const totalContributions =
-    contribResult?.data?.user?.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+    `;
+    const contribResult = await runGraphQL(contribQuery, { login: USERNAME });
+    const totalContributions =
+      contribResult?.data?.user?.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
 
-  // Fetch user profile & public owned repositories via GitHub REST API
-  const userRest = await fetchRestJSON(`https://api.github.com/users/${encodeURIComponent(USERNAME)}`);
-  const reposRest = await fetchRestJSON(
-    `https://api.github.com/users/${encodeURIComponent(USERNAME)}/repos?type=owner&sort=pushed&per_page=100`
-  );
+    const userRest = await fetchRestJSON(`https://api.github.com/users/${encodeURIComponent(USERNAME)}`);
+    const reposRest = await fetchRestJSON(
+      `https://api.github.com/users/${encodeURIComponent(USERNAME)}/repos?type=owner&sort=pushed&per_page=100`
+    );
 
-  const nonForkRepos = (Array.isArray(reposRest) ? reposRest : []).filter((r) => !r.fork && !r.private);
+    const nonForkRepos = (Array.isArray(reposRest) ? reposRest : []).filter((r) => !r.fork && !r.private);
+    const repoNodes = await Promise.all(
+      nonForkRepos.map(async (repo) => {
+        let langBytes = {};
+        try {
+          langBytes = await fetchRestJSON(repo.languages_url);
+        } catch {
+          langBytes = {};
+        }
+        const edges = Object.entries(langBytes)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([name, size]) => ({
+            size,
+            node: { name, color: GITHUB_LANG_COLORS[name] || '#64748b' },
+          }));
 
-  const repoNodes = await Promise.all(
-    nonForkRepos.map(async (repo) => {
-      let langBytes = {};
-      try {
-        langBytes = await fetchRestJSON(repo.languages_url);
-      } catch {
-        langBytes = {};
-      }
-      const edges = Object.entries(langBytes)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 10)
-        .map(([name, size]) => ({
-          size,
-          node: { name, color: GITHUB_LANG_COLORS[name] || '#64748b' },
-        }));
+        return {
+          name: repo.name,
+          nameWithOwner: repo.full_name,
+          url: repo.html_url,
+          description: repo.description || '',
+          stargazerCount: repo.stargazers_count || 0,
+          forkCount: repo.forks_count || 0,
+          pushedAt: repo.pushed_at,
+          primaryLanguage: repo.language
+            ? { name: repo.language, color: GITHUB_LANG_COLORS[repo.language] || '#64748b' }
+            : null,
+          languages: { edges },
+        };
+      })
+    );
 
-      return {
-        name: repo.name,
-        stargazerCount: repo.stargazers_count || 0,
-        pushedAt: repo.pushed_at,
-        primaryLanguage: repo.language
-          ? { name: repo.language, color: GITHUB_LANG_COLORS[repo.language] || '#64748b' }
-          : null,
-        languages: { edges },
-      };
-    })
-  );
-
-  return {
-    name: userRest.name || userRest.login,
-    login: userRest.login,
-    bio: userRest.bio,
-    avatarUrl: userRest.avatar_url,
-    followers: { totalCount: userRest.followers || 0 },
-    contributionsCollection: {
-      contributionCalendar: { totalContributions },
-    },
-    repositories: {
-      totalCount: nonForkRepos.length,
-      nodes: repoNodes,
-    },
-  };
-}
-
-/**
- * Downloads the user's GitHub avatar and converts it to a Base64 data URI.
- */
-async function fetchAvatarBase64(url) {
-  if (!url) return '';
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return '';
-    const contentType = res.headers.get('content-type') || 'image/png';
-    const buf = Buffer.from(await res.arrayBuffer());
-    return `data:${contentType};base64,${buf.toString('base64')}`;
-  } catch {
-    return '';
+    user = {
+      name: userRest.name || userRest.login,
+      login: userRest.login,
+      bio: userRest.bio,
+      avatarUrl: userRest.avatar_url,
+      followers: { totalCount: userRest.followers || 0 },
+      contributionsCollection: { contributionCalendar: { totalContributions } },
+      repositories: { totalCount: nonForkRepos.length, nodes: repoNodes },
+    };
   }
+
+  // Resolve pinned repositories (including organization repos pinned on the profile)
+  const pinnedPaths = await fetchPinnedRepoPaths(user.login);
+  const ownedByPath = new Map(
+    (user.repositories?.nodes || []).map((r) => [(r.nameWithOwner || `${user.login}/${r.name}`).toLowerCase(), r])
+  );
+
+  const pinnedRepos = [];
+  for (const fullName of pinnedPaths.slice(0, 4)) {
+    let repoObj = ownedByPath.get(fullName.toLowerCase());
+    if (!repoObj) {
+      try {
+        const r = await fetchRestJSON(`https://api.github.com/repos/${fullName}`);
+        repoObj = {
+          name: r.name,
+          nameWithOwner: r.full_name,
+          url: r.html_url,
+          description: r.description || '',
+          stargazerCount: r.stargazers_count || 0,
+          forkCount: r.forks_count || 0,
+          pushedAt: r.pushed_at,
+          primaryLanguage: r.language
+            ? { name: r.language, color: GITHUB_LANG_COLORS[r.language] || '#64748b' }
+            : null,
+          languages: { edges: [] },
+        };
+      } catch {
+        continue;
+      }
+    }
+    const coverDataUri = await fetchRepoCustomCover(repoObj.nameWithOwner || fullName);
+    pinnedRepos.push({ ...repoObj, coverDataUri });
+  }
+
+  return { user, pinnedRepos };
 }
 
 /**
- * Aggregates real language bytes, primary-language repo counts, stars,
- * and recently pushed repositories.
+ * Computes real metrics, language shares, recent repositories, and metro stations.
  */
-export function computeStats(user) {
+export function computeStats(user, pinnedRepos = []) {
   const repos = user.repositories?.nodes || [];
   const totalStars = repos.reduce((sum, r) => sum + (r.stargazerCount || 0), 0);
 
@@ -293,8 +414,11 @@ export function computeStats(user) {
       const name = edge.node?.name;
       if (!name) continue;
       const color = edge.node.color || GITHUB_LANG_COLORS[name] || '#64748b';
-      const prev = langMap.get(name) || { name, color, size: 0, repos: 0 };
+      const prev = langMap.get(name) || { name, color, size: 0, repos: 0, repoNames: [] };
       prev.size += edge.size || 0;
+      if (!prev.repoNames.includes(repo.name)) {
+        prev.repoNames.push(repo.name);
+      }
       langMap.set(name, prev);
     }
     const primary = repo.primaryLanguage?.name;
@@ -305,6 +429,7 @@ export function computeStats(user) {
           color: repo.primaryLanguage.color || GITHUB_LANG_COLORS[primary] || '#64748b',
           size: 0,
           repos: 0,
+          repoNames: [repo.name],
         });
       }
       langMap.get(primary).repos += 1;
@@ -319,11 +444,7 @@ export function computeStats(user) {
     .map((l) => {
       const rawPct = (l.size / totalBytes) * 100;
       const pctLabel = rawPct < 1 ? '<1%' : `${Math.round(rawPct)}%`;
-      return {
-        ...l,
-        rawPct,
-        pctLabel,
-      };
+      return { ...l, rawPct, pctLabel };
     });
 
   const ownerLogin = (user.login || USERNAME || '').toLowerCase();
@@ -340,12 +461,11 @@ export function computeStats(user) {
     followers: user.followers?.totalCount ?? 0,
     languages,
     recentRepos,
+    repos: projectRepos.length > 0 ? projectRepos : repos,
+    pinnedRepos,
   };
 }
 
-/**
- * Deterministic PRNG so star positions stay stable across scheduled builds.
- */
 function mulberry32(seed) {
   let state = seed >>> 0;
   return function () {
@@ -356,28 +476,24 @@ function mulberry32(seed) {
   };
 }
 
-/**
- * Wraps a short text string cleanly without exceeding maxLines.
- */
 function wrapText(text, maxChars, maxLines = 2) {
   const words = text.split(/\s+/).filter(Boolean);
   const lines = [];
   let current = '';
-
   for (const word of words) {
     const candidate = current ? `${current} ${word}` : word;
     if (candidate.length <= maxChars) {
       current = candidate;
     } else {
       if (current) lines.push(current);
+      if (lines.length >= maxLines) {
+        current = '';
+        break;
+      }
       current = word;
-      if (lines.length === maxLines - 1) break;
     }
   }
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-
+  if (current && lines.length < maxLines) lines.push(current);
   const usedWords = lines.join(' ').split(/\s+/).filter(Boolean).length;
   if (usedWords < words.length && lines.length > 0) {
     const last = lines[lines.length - 1];
@@ -388,13 +504,45 @@ function wrapText(text, maxChars, maxLines = 2) {
 }
 
 /**
- * Generates the HUD / Hologram Living Identity SVG.
+ * 1. Minimalist Animated SVG Section Header (transparent background).
  */
-export function generateLivingIdentitySVG(stats, avatarDataUri) {
+export function generateSectionHeaderSVG(indexLabel, title, mode = 'dark') {
+  const t = THEMES[mode];
   const W = 900;
-  const H = 470;
-  const hudCx = 688;
-  const hudCy = 204;
+  const H = 44;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="${esc(title)}">
+  <defs>
+    <linearGradient id="rule-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.7"/>
+      <stop offset="40%" stop-color="${t.divider}" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="${t.divider}" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .bar-pulse { animation: barGlow 3.2s ease-in-out infinite; }
+    .title-in { animation: slideIn 0.7s ease-out both; }
+    @keyframes barGlow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
+  <rect class="bar-pulse" x="4" y="12" width="3" height="18" rx="1.5" fill="${t.accent}"/>
+  <text x="16" y="25" class="mono title-in" font-size="11.5" fill="${t.accent}" letter-spacing="2.2">${esc(indexLabel)}</text>
+  <text x="58" y="26" class="sans title-in" font-size="17" font-weight="700" fill="${t.textPrimary}" letter-spacing="0.4">${esc(title)}</text>
+  <line x1="4" y1="39" x2="${W - 4}" y2="39" stroke="url(#rule-${mode})" stroke-width="1"/>
+</svg>`;
+}
+
+/**
+ * 2. Transparent Living Identity HUD with larger animated halftone avatar and text motion.
+ */
+export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
+  const t = THEMES[mode];
+  const W = 900;
+  const H = 450;
+  const hudCx = 686;
+  const hudCy = 192;
 
   const nameParts = stats.name.trim().split(/\s+/);
   const splitIdx = nameParts.length > 1 ? Math.ceil(nameParts.length / 2) : 1;
@@ -402,159 +550,158 @@ export function generateLivingIdentitySVG(stats, avatarDataUri) {
   const line2 = nameParts.slice(splitIdx).join(' ');
   const longestLen = Math.max(line1.length, line2.length);
   const nameFontSize = longestLen > 12 ? Math.max(36, Math.round(54 * (12 / longestLen))) : 54;
-  const line1Y = line2 ? 168 : 196;
+  const line1Y = line2 ? 156 : 186;
   const line2Y = line1Y + Math.round(nameFontSize * 1.15);
 
   const topLangs = stats.languages.slice(0, 3).map((l) => l.name).join('  /  ') || 'Developer';
   const bioLines = wrapText(stats.bio, 54, 2);
 
   const metricItems = [
-    { label: 'REPOSITORIES', value: stats.repoCount, x: 48, dotX: 222 },
-    { label: 'STARS', value: stats.totalStars, x: 258, dotX: 432 },
-    { label: 'CONTRIBUTIONS', value: stats.contributions, x: 468, dotX: 642 },
-    { label: 'FOLLOWERS', value: stats.followers, x: 678, dotX: 852 },
+    { label: 'REPOSITORIES', value: stats.repoCount, x: 24, dotX: 204, delay: '0.1s' },
+    { label: 'STARS', value: stats.totalStars, x: 242, dotX: 422, delay: '0.2s' },
+    { label: 'CONTRIBUTIONS', value: stats.contributions, x: 460, dotX: 640, delay: '0.3s' },
+    { label: 'FOLLOWERS', value: stats.followers, x: 678, dotX: 858, delay: '0.4s' },
   ];
 
   const metricsMarkup = metricItems
     .map(
       (m) => `
-      <text x="${m.x}" y="398" class="mono" font-size="10.5" fill="#64748b" letter-spacing="2.1">${m.label}</text>
-      <text x="${m.x}" y="434" class="sans" font-size="30" font-weight="500" fill="#f1f5f9">${esc(m.value)}</text>
-      <circle cx="${m.dotX}" cy="394" r="2.8" fill="#3b82f6"/>`
+      <g class="fade-up" style="animation-delay: ${m.delay};">
+        <text x="${m.x}" y="384" class="mono" font-size="10.5" fill="${t.textMuted}" letter-spacing="2.1">${m.label}</text>
+        <text x="${m.x}" y="422" class="sans" font-size="31" font-weight="600" fill="${t.textPrimary}">${esc(m.value)}</text>
+        <circle cx="${m.dotX}" cy="380" r="2.8" fill="${t.accentBlue}"/>
+      </g>`
     )
     .join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Living Identity for ${esc(stats.name)}">
   <defs>
-    <linearGradient id="idBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#050914"/>
-      <stop offset="55%" stop-color="#060b18"/>
-      <stop offset="100%" stop-color="#080e1f"/>
-    </linearGradient>
-
-    <radialGradient id="hudAura" cx="76%" cy="44%" r="36%">
-      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#818cf8" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="#050914" stop-opacity="0"/>
+    <radialGradient id="hudAura-${mode}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${t.accentBlue}" stop-opacity="${mode === 'dark' ? '0.24' : '0.14'}"/>
+      <stop offset="55%" stop-color="${t.accentIndigo}" stop-opacity="${mode === 'dark' ? '0.09' : '0.05'}"/>
+      <stop offset="100%" stop-color="${t.accentBlue}" stop-opacity="0"/>
     </radialGradient>
 
-    <radialGradient id="avatarCoreGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
-      <stop offset="68%" stop-color="#3b82f6" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#050914" stop-opacity="0"/>
-    </radialGradient>
-
-    <linearGradient id="dividerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.35"/>
-      <stop offset="15%" stop-color="#334155" stop-opacity="0.85"/>
-      <stop offset="85%" stop-color="#334155" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#1e293b" stop-opacity="0.35"/>
+    <linearGradient id="dividerGrad-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${t.divider}" stop-opacity="0"/>
+      <stop offset="12%" stop-color="${t.divider}" stop-opacity="0.75"/>
+      <stop offset="88%" stop-color="${t.divider}" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="${t.divider}" stop-opacity="0"/>
     </linearGradient>
 
-    <pattern id="fineGrid" width="36" height="36" patternUnits="userSpaceOnUse">
-      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1e293b" stroke-width="0.6" stroke-opacity="0.34"/>
+    <pattern id="nameDots-${mode}" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="${t.nameDotColor}"/>
     </pattern>
 
-    <!-- Halftone dot-matrix fill for typography -->
-    <pattern id="nameDots" width="4" height="4" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.25" fill="#cbd5e1"/>
+    <pattern id="holoDotPattern-${mode}" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
+      <circle cx="1.75" cy="1.75" r="1.25" fill="#ffffff"/>
     </pattern>
 
-    <!-- Holographic halftone dot mask for the floating avatar -->
-    <pattern id="holoDotPattern" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-      <circle cx="1.75" cy="1.75" r="1.2" fill="#ffffff"/>
-    </pattern>
-
-    <mask id="holoAvatarMask">
-      <rect x="${hudCx - 90}" y="${hudCy - 90}" width="180" height="180" fill="url(#holoDotPattern)"/>
+    <mask id="holoAvatarMask-${mode}">
+      <rect x="${hudCx - 110}" y="${hudCy - 110}" width="220" height="220" fill="url(#holoDotPattern-${mode})"/>
     </mask>
 
-    <clipPath id="idClip">
-      <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18"/>
-    </clipPath>
-    <clipPath id="hudAvatarClip">
-      <circle cx="${hudCx}" cy="${hudCy}" r="88"/>
+    <clipPath id="hudAvatarClip-${mode}">
+      <circle cx="${hudCx}" cy="${hudCy}" r="102"/>
     </clipPath>
   </defs>
 
   <style>
     .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
     .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
-    .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 38s linear infinite; }
+    .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 36s linear infinite; }
     .ring-ccw { transform-origin: ${hudCx}px ${hudCy}px; animation: ccw 24s linear infinite; }
-    .holo-pulse { animation: holoPulse 6s ease-in-out infinite; }
+    .ring-outer { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 52s linear infinite; }
+    .holo-avatar {
+      transform-origin: ${hudCx}px ${hudCy}px;
+      animation: holoAppear 1.2s ease-out forwards, holoFloat 6s ease-in-out 1.2s infinite;
+    }
+    .fade-up { animation: fadeUp 0.85s ease-out both; }
+    .eyebrow-glow { animation: eyebrowPulse 4s ease-in-out infinite; }
     @keyframes cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-    @keyframes holoPulse { 0%, 100% { opacity: 0.88; } 50% { opacity: 1; } }
+    @keyframes holoAppear {
+      0% { opacity: 0; transform: scale(0.86); }
+      100% { opacity: 0.96; transform: scale(1); }
+    }
+    @keyframes holoFloat {
+      0%, 100% { opacity: 0.88; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.025); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes eyebrowPulse {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
   </style>
 
-  <g clip-path="url(#idClip)">
-    <rect width="${W}" height="${H}" fill="url(#idBg)"/>
-    <rect width="${W}" height="${H}" fill="url(#fineGrid)"/>
-    <rect width="${W}" height="${H}" fill="url(#hudAura)"/>
+  <!-- Header -->
+  <text x="24" y="34" class="mono fade-up" font-size="11.5" fill="${t.textMuted}" letter-spacing="2.6">LIVING IDENTITY</text>
+  <text x="876" y="34" text-anchor="end" class="mono fade-up" font-size="11.5" fill="${t.textMuted}" letter-spacing="1.2">@${esc(stats.login)}</text>
 
-    <!-- Header bar -->
-    <text x="48" y="44" class="mono" font-size="11.5" fill="#64748b" letter-spacing="2.6">LIVING IDENTITY</text>
-    <text x="852" y="44" text-anchor="end" class="mono" font-size="11.5" fill="#64748b" letter-spacing="1.2">@${esc(stats.login)}</text>
+  <!-- Left Identity Block -->
+  <text x="24" y="96" class="mono eyebrow-glow" font-size="12" fill="${t.accentBlue}" letter-spacing="3.2">HELLO, WORLD. I'M</text>
 
-    <!-- Left Identity Block -->
-    <text x="48" y="108" class="mono" font-size="12" fill="#3b82f6" letter-spacing="3.2">HELLO, WORLD. I'M</text>
-
-    <text x="46" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots)" stroke="#94a3b8" stroke-width="0.7" letter-spacing="1">${esc(line1)}</text>
+  <g class="fade-up" style="animation-delay: 0.12s;">
+    <text x="22" y="${line1Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots-${mode})" stroke="${t.nameStroke}" stroke-width="0.7" letter-spacing="1">${esc(line1)}</text>
     ${
       line2
-        ? `<text x="46" y="${line2Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots)" stroke="#94a3b8" stroke-width="0.7" letter-spacing="1">${esc(line2)}</text>`
+        ? `<text x="22" y="${line2Y}" class="mono" font-size="${nameFontSize}" font-weight="800" fill="url(#nameDots-${mode})" stroke="${t.nameStroke}" stroke-width="0.7" letter-spacing="1">${esc(line2)}</text>`
         : ''
     }
-
-    <!-- Real top languages & bio -->
-    <text x="48" y="294" class="mono" font-size="16.5" fill="#e2e8f0" letter-spacing="0.4">${esc(topLangs)}</text>
-    ${bioLines
-      .map(
-        (line, idx) =>
-          `<text x="48" y="${322 + idx * 19}" class="mono" font-size="12.5" fill="#64748b">${esc(line)}</text>`
-      )
-      .join('')}
-
-    <!-- Right HUD Orbital Hologram (floating halftone avatar inside open rings) -->
-    <circle cx="${hudCx}" cy="${hudCy}" r="144" fill="url(#avatarCoreGlow)"/>
-    <circle class="ring-cw" cx="${hudCx}" cy="${hudCy}" r="144" fill="none" stroke="#3b82f6" stroke-width="1" stroke-opacity="0.32" stroke-dasharray="64 20 12 24 88 26"/>
-    <circle class="ring-ccw" cx="${hudCx}" cy="${hudCy}" r="127" fill="none" stroke="#818cf8" stroke-width="1.3" stroke-opacity="0.52" stroke-dasharray="48 52 22 38"/>
-
-    <g class="holo-pulse" clip-path="url(#hudAvatarClip)" style="mix-blend-mode: screen;">
-      ${
-        avatarDataUri
-          ? `<image href="${avatarDataUri}" x="${hudCx - 88}" y="${hudCy - 88}" width="176" height="176" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask)" opacity="0.95"/>`
-          : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="38" font-weight="800" fill="#93c5fd">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
-      }
-    </g>
-
-    <!-- Divider and Real Metrics -->
-    <line x1="48" y1="364" x2="852" y2="364" stroke="url(#dividerGrad)" stroke-width="1"/>
-    ${metricsMarkup}
   </g>
-  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18" fill="none" stroke="#172540" stroke-width="1.2"/>
+
+  <text x="24" y="282" class="mono fade-up" style="animation-delay: 0.24s;" font-size="17" fill="${t.textSecondary}" letter-spacing="0.4">${esc(topLangs)}</text>
+  ${bioLines
+    .map(
+      (line, idx) =>
+        `<text x="24" y="${310 + idx * 19}" class="mono fade-up" style="animation-delay: 0.32s;" font-size="12.5" fill="${t.textMuted}">${esc(line)}</text>`
+    )
+    .join('')}
+
+  <!-- Right Larger Animated HUD Orbital Avatar -->
+  <circle cx="${hudCx}" cy="${hudCy}" r="185" fill="url(#hudAura-${mode})"/>
+  <circle class="ring-outer" cx="${hudCx}" cy="${hudCy}" r="168" fill="none" stroke="${t.accent}" stroke-width="0.85" stroke-opacity="0.22" stroke-dasharray="3 14"/>
+  <circle class="ring-cw" cx="${hudCx}" cy="${hudCy}" r="154" fill="none" stroke="${t.accentBlue}" stroke-width="1.15" stroke-opacity="0.38" stroke-dasharray="72 22 14 24 96 28"/>
+  <circle class="ring-ccw" cx="${hudCx}" cy="${hudCy}" r="136" fill="none" stroke="${t.accentIndigo}" stroke-width="1.4" stroke-opacity="0.56" stroke-dasharray="54 50 24 38"/>
+
+  <g class="holo-avatar" clip-path="url(#hudAvatarClip-${mode})" style="${t.avatarBlend}">
+    ${t.avatarBackdrop ? `<circle cx="${hudCx}" cy="${hudCy}" r="102" fill="#0f172a" fill-opacity="0.92"/>` : ''}
+    ${
+      avatarDataUri
+        ? `<image href="${avatarDataUri}" x="${hudCx - 102}" y="${hudCy - 102}" width="204" height="204" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask-${mode})" opacity="0.97"/>`
+        : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="42" font-weight="800" fill="${t.accent}">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
+    }
+  </g>
+
+  <!-- Divider and Real Metrics -->
+  <line x1="24" y1="350" x2="876" y2="350" stroke="url(#dividerGrad-${mode})" stroke-width="1"/>
+  ${metricsMarkup}
 </svg>`;
 }
 
 /**
- * Generates the Dynamic Orbital Solar System SVG.
+ * 3. Transparent Dynamic Solar System with real moving comets and 3D language planets.
  */
-export function generateSolarSystemSVG(stats, avatarDataUri) {
+export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
+  const t = THEMES[mode];
   const W = 900;
   const H = 520;
   const cx = 450;
-  const cy = 274;
+  const cy = 276;
   const rand = mulberry32(1807);
 
   let stars = '';
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; i < 95; i++) {
     const x = Math.round(rand() * (W - 28) + 14);
     const y = Math.round(rand() * (H - 28) + 14);
     const r = (rand() * 1.15 + 0.35).toFixed(2);
-    const op = (rand() * 0.55 + 0.14).toFixed(2);
+    const baseOp = mode === 'dark' ? rand() * 0.55 + 0.14 : rand() * 0.25 + 0.08;
     const cls = i % 6 === 0 ? ' class="twk"' : i % 11 === 0 ? ' class="twk-slow"' : '';
-    stars += `<circle cx="${x}" cy="${y}" r="${r}" fill="#e2e8f0" opacity="${op}"${cls}/>`;
+    stars += `<circle cx="${x}" cy="${y}" r="${r}" fill="${t.starColor}" opacity="${baseOp.toFixed(2)}"${cls}/>`;
   }
 
   const count = stats.languages.length;
@@ -589,16 +736,16 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
 
     const x0 = (cx + rx * Math.cos(theta0)).toFixed(1);
     const y0 = (cy + ry * Math.sin(theta0)).toFixed(1);
-    const gradId = `pg-${i}`;
+    const gradId = `pg-${mode}-${i}`;
 
     planetGrads += `
     <radialGradient id="${gradId}" cx="34%" cy="28%" r="72%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
       <stop offset="42%" stop-color="${esc(lang.color)}" stop-opacity="0.96"/>
-      <stop offset="100%" stop-color="#04070e" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#04070e" stop-opacity="${mode === 'dark' ? '0.72' : '0.42'}"/>
     </radialGradient>`;
 
-    orbitRings += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#94a3b8" stroke-width="0.9" stroke-opacity="0.17" stroke-dasharray="2.5 5.5"/>`;
+    orbitRings += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${t.orbitStroke}" stroke-width="0.95" stroke-opacity="${t.orbitOpacity}" stroke-dasharray="2.5 5.5"/>`;
 
     const icon = LANG_ICONS[lang.name] || fallbackIcon(lang.name);
     const iconBox = radius * 1.18;
@@ -614,70 +761,70 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
         const angle = (m * (2 * Math.PI)) / moonCount + 0.65;
         const mx = (moonOrbitR * Math.cos(angle)).toFixed(1);
         const my = (moonOrbitR * Math.sin(angle)).toFixed(1);
-        moonDots += `<circle cx="${mx}" cy="${my}" r="2.1" fill="#e2e8f0" opacity="0.9"/>`;
+        moonDots += `<circle cx="${mx}" cy="${my}" r="2.1" fill="${t.moonColor}" opacity="0.9"/>`;
       }
       const moonDur = 9 + i * 2;
-      moons = `
-        <g style="animation: moonSpin ${moonDur}s linear infinite;">
-          ${moonDots}
-        </g>`;
+      moons = `<g style="animation: moonSpin ${moonDur}s linear infinite;">${moonDots}</g>`;
     }
 
     planets += `
       <g class="planet-${i}" transform="translate(${x0}, ${y0})">
         <circle r="${radius}" fill="${esc(lang.color)}"/>
         <circle r="${radius}" fill="url(#${gradId})"/>
-        <g transform="translate(${iconOffset.toFixed(2)}, ${iconOffset.toFixed(2)}) scale(${iconScale.toFixed(3)})">
-          ${icon}
-        </g>
+        <g transform="translate(${iconOffset.toFixed(2)}, ${iconOffset.toFixed(2)}) scale(${iconScale.toFixed(3)})">${icon}</g>
         ${moons}
-        <text y="${radius + 16}" text-anchor="middle" class="mono" font-size="11.5" fill="#cbd5e1">${esc(lang.name)} ${esc(lang.pctLabel)}</text>
+        <text y="${radius + 16}" text-anchor="middle" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(lang.name)} ${esc(lang.pctLabel)}</text>
       </g>`;
   });
 
-  const cometSlots = [
-    { x1: 310, y1: 96, x2: 396, y2: 118, tx: 406, ty: 115, anchor: 'start', cls: 'comet-0' },
-    { x1: 28, y1: 108, x2: 76, y2: 120, tx: 86, ty: 117, anchor: 'start', cls: 'comet-1' },
-    { x1: 632, y1: 82, x2: 706, y2: 102, tx: 716, ty: 99, anchor: 'start', cls: 'comet-2' },
+  // Real moving comets sweeping across open sky zones
+  const cometConfigs = [
+    { sx: 90, sy: 76, ex: 740, ey: 146, dur: 15, delay: -4, tailDx: -72, tailDy: -8 },
+    { sx: 70, sy: 410, ex: 640, ey: 472, dur: 19, delay: -9, tailDx: -70, tailDy: -8 },
+    { sx: 470, sy: 54, ex: 860, ey: 122, dur: 13, delay: -2, tailDx: -64, tailDy: -11 },
   ];
 
+  let cometKeyframes = '';
   let comets = '';
   stats.recentRepos.forEach((repoName, idx) => {
-    const slot = cometSlots[idx];
-    if (!slot) return;
-    const maxLen = idx === 2 ? 15 : 22;
-    const label = repoName.length > maxLen ? `${repoName.slice(0, maxLen - 2)}...` : repoName;
+    const cfg = cometConfigs[idx];
+    if (!cfg) return;
+    const label = repoName.length > 22 ? `${repoName.slice(0, 20)}...` : repoName;
+    const midX = Math.round((cfg.sx + cfg.ex) * 0.45);
+    const midY = Math.round((cfg.sy + cfg.ey) * 0.45);
+
+    cometKeyframes += `
+    .comet-fly-${idx} { animation: cometSweep-${idx} ${cfg.dur}s linear ${cfg.delay}s infinite; }
+    @keyframes cometSweep-${idx} {
+      0% { transform: translate(${cfg.sx}px, ${cfg.sy}px); opacity: 0; }
+      10% { opacity: 0.95; }
+      85% { opacity: 0.95; }
+      100% { transform: translate(${cfg.ex}px, ${cfg.ey}px); opacity: 0; }
+    }`;
+
     comets += `
-      <g class="${slot.cls}">
-        <line x1="${slot.x1}" y1="${slot.y1}" x2="${slot.x2}" y2="${slot.y2}" stroke="url(#cometTail)" stroke-width="1.8" stroke-linecap="round"/>
-        <circle cx="${slot.x2}" cy="${slot.y2}" r="3.1" fill="#ffffff"/>
-        <text x="${slot.tx}" y="${slot.ty}" text-anchor="${slot.anchor}" class="mono" font-size="11.5" fill="#cbd5e1">${esc(label)}</text>
+      <g class="comet-fly-${idx}" transform="translate(${midX}, ${midY})">
+        <line x1="${cfg.tailDx}" y1="${cfg.tailDy}" x2="0" y2="0" stroke="url(#cometTail-${mode})" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="3.2" fill="${t.cometColor}"/>
+        <circle cx="0" cy="0" r="6.5" fill="${t.cometColor}" fill-opacity="0.18"/>
+        <text x="10" y="4" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(label)}</text>
       </g>`;
   });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Solar System Language Map for @${esc(stats.login)}">
   <defs>
-    <radialGradient id="bgSpace" cx="50%" cy="52%" r="68%">
-      <stop offset="0%" stop-color="#0b1122"/>
-      <stop offset="65%" stop-color="#060913"/>
-      <stop offset="100%" stop-color="#04060c"/>
+    <radialGradient id="sunHalo-${mode}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${t.sunGlow}" stop-opacity="${mode === 'dark' ? '0.45' : '0.32'}"/>
+      <stop offset="42%" stop-color="#d97706" stop-opacity="${mode === 'dark' ? '0.16' : '0.10'}"/>
+      <stop offset="100%" stop-color="${t.sunGlow}" stop-opacity="0"/>
     </radialGradient>
 
-    <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.44"/>
-      <stop offset="42%" stop-color="#d97706" stop-opacity="0.15"/>
-      <stop offset="100%" stop-color="#05070d" stop-opacity="0"/>
-    </radialGradient>
-
-    <linearGradient id="cometTail" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.88"/>
+    <linearGradient id="cometTail-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${t.cometColor}" stop-opacity="0"/>
+      <stop offset="100%" stop-color="${t.cometColor}" stop-opacity="0.9"/>
     </linearGradient>
 
-    <clipPath id="cardRound">
-      <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18"/>
-    </clipPath>
-    <clipPath id="sunAvatar">
+    <clipPath id="sunAvatar-${mode}">
       <circle cx="${cx}" cy="${cy}" r="35"/>
     </clipPath>
     ${planetGrads}
@@ -688,41 +835,229 @@ export function generateSolarSystemSVG(stats, avatarDataUri) {
     .twk { animation: twinkle 4.2s ease-in-out infinite; }
     .twk-slow { animation: twinkle 6.5s ease-in-out 1.4s infinite; }
     .sun-glow { transform-origin: ${cx}px ${cy}px; animation: sunPulse 5.5s ease-in-out infinite; }
-    .comet-0 { animation: driftA 7.5s ease-in-out infinite alternate; }
-    .comet-1 { animation: driftB 9.2s ease-in-out infinite alternate; }
-    .comet-2 { animation: driftA 8.4s ease-in-out 1.2s infinite alternate-reverse; }
-    @keyframes twinkle { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.92; } }
-    @keyframes sunPulse { 0%, 100% { opacity: 0.85; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.03); } }
-    @keyframes driftA { from { transform: translate(0px, 0px); } to { transform: translate(11px, 3px); } }
-    @keyframes driftB { from { transform: translate(-4px, -1px); } to { transform: translate(9px, 3px); } }
+    @keyframes twinkle { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.88; } }
+    @keyframes sunPulse { 0%, 100% { opacity: 0.86; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.035); } }
     @keyframes moonSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     ${orbitKeyframes}
+    ${cometKeyframes}
   </style>
 
-  <g clip-path="url(#cardRound)">
-    <rect width="${W}" height="${H}" fill="url(#bgSpace)"/>
-    ${stars}
+  ${stars}
 
-    <text x="34" y="42" class="mono" font-size="13" fill="#cbd5e1" letter-spacing="2.4">SOLAR SYSTEM · @${esc(stats.login.toUpperCase())}</text>
+  <text x="24" y="34" class="mono" font-size="13" fill="${t.textSecondary}" letter-spacing="2.4">SOLAR SYSTEM · @${esc(stats.login.toUpperCase())}</text>
 
-    ${orbitRings}
+  ${orbitRings}
 
-    <!-- Central Sun (User Avatar) -->
-    <circle class="sun-glow" cx="${cx}" cy="${cy}" r="114" fill="url(#sunHalo)"/>
-    <circle cx="${cx}" cy="${cy}" r="38" fill="#070a12" stroke="#facc15" stroke-width="2.6"/>
+  <!-- Central Sun -->
+  <circle class="sun-glow" cx="${cx}" cy="${cy}" r="118" fill="url(#sunHalo-${mode})"/>
+  <circle cx="${cx}" cy="${cy}" r="38" fill="#070a12" stroke="${t.sunRim}" stroke-width="2.6"/>
+  ${
+    avatarDataUri
+      ? `<image href="${avatarDataUri}" x="${cx - 35}" y="${cy - 35}" width="70" height="70" clip-path="url(#sunAvatar-${mode})" preserveAspectRatio="xMidYMid slice"/>`
+      : `<text x="${cx}" y="${cy + 7}" text-anchor="middle" class="mono" font-size="20" font-weight="800" fill="${t.sunRim}">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
+  }
+
+  ${planets}
+  ${comets}
+
+  <text x="${W - 24}" y="${H - 14}" text-anchor="end" class="mono" font-size="11" fill="${t.textMuted}">planets = languages · moons = repos · comets = recent pushes</text>
+</svg>`;
+}
+
+/**
+ * 4. Transparent Commit Metro Map: language lines, repository stations, and animated trains.
+ */
+export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
+  const t = THEMES[mode];
+  const W = 900;
+  const H = 320;
+  const hubX = 480;
+  const hubY = 176;
+
+  const metroLangs = stats.languages.slice(0, 4);
+  const yStart = 96;
+  const yStep = metroLangs.length > 1 ? 52 : 0;
+
+  let linesMarkup = '';
+  let trainKeyframes = '';
+
+  metroLangs.forEach((lang, i) => {
+    const yLine = yStart + i * yStep;
+    const bendX = 340 + (metroLangs.length - 1 - i) * 14;
+    const rightBendX = 605 - (metroLangs.length - 1 - i) * 14;
+    const color = lang.color || t.accentBlue;
+    const icon = LANG_ICONS[lang.name] || fallbackIcon(lang.name);
+
+    // Track path from left pill -> hub -> right terminal
+    const pathD = `M 148 ${yLine} L ${bendX} ${yLine} L ${hubX} ${hubY} L ${rightBendX} ${yLine} L 872 ${yLine}`;
+
+    // Pick a real repo for this language station
+    const stationRepo = (lang.repoNames && lang.repoNames[0]) || stats.recentRepos[i] || '';
+    const stationLabel = stationRepo.length > 20 ? `${stationRepo.slice(0, 18)}...` : stationRepo;
+    const stationX = 248 + (i % 2) * 32;
+
+    const dur = 5.2 + i * 1.1;
+    const delay = -(i * 1.6);
+    trainKeyframes += `
+    .train-${i} { animation: trainMove-${i} ${dur}s linear ${delay}s infinite; }
+    @keyframes trainMove-${i} {
+      0% { transform: translate(160px, ${yLine}px); opacity: 0; }
+      8% { opacity: 1; }
+      30% { transform: translate(${bendX}px, ${yLine}px); }
+      50% { transform: translate(${hubX}px, ${hubY}px); }
+      70% { transform: translate(${rightBendX}px, ${yLine}px); }
+      92% { opacity: 1; }
+      100% { transform: translate(860px, ${yLine}px); opacity: 0; }
+    }`;
+
+    const pillLabel = `${lang.name.toUpperCase().slice(0, 10)} ${lang.pctLabel}`;
+    const lightBgLangs = new Set(['JavaScript', 'Shell', 'MDX']);
+    const pillTextColor = lightBgLangs.has(lang.name) ? '#0f172a' : '#ffffff';
+
+    linesMarkup += `
+      <path d="${pathD}" fill="none" stroke="${esc(color)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.88"/>
+      <!-- Left Language Pill -->
+      <rect x="20" y="${yLine - 13}" width="132" height="26" rx="13" fill="${esc(color)}"/>
+      <g transform="translate(27, ${yLine - 8}) scale(0.66)">${icon}</g>
+      <text x="48" y="${yLine + 4}" class="mono" font-size="10.2" font-weight="700" fill="${pillTextColor}">${esc(pillLabel)}</text>
+
+      <!-- Station Stop -->
+      ${
+        stationLabel
+          ? `<circle cx="${stationX}" cy="${yLine}" r="5.5" fill="${t.metroStationFill}" stroke="${esc(color)}" stroke-width="2.6"/>
+             <text x="${stationX}" y="${yLine - 12}" text-anchor="middle" class="mono" font-size="10.5" fill="${t.textSecondary}">${esc(stationLabel)}</text>`
+          : ''
+      }
+
+      <!-- Animated Train Pulse -->
+      <g class="train-${i}" transform="translate(${Math.round((rightBendX + 860) / 2)}, ${yLine})">
+        <rect x="-8" y="-3.5" width="16" height="7" rx="3.5" fill="${t.metroPulse}" stroke="${esc(color)}" stroke-width="1.4"/>
+      </g>`;
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Commit Metro for @${esc(stats.login)}">
+  <defs>
+    <clipPath id="metroAvatar-${mode}">
+      <circle cx="${hubX}" cy="${hubY}" r="25"/>
+    </clipPath>
+  </defs>
+  <style>
+    .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .hub-ring { transform-origin: ${hubX}px ${hubY}px; animation: hubSpin 20s linear infinite; }
+    @keyframes hubSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    ${trainKeyframes}
+  </style>
+
+  <text x="20" y="30" class="mono" font-size="11" fill="${t.accent}" letter-spacing="2.2">COMMIT METRO</text>
+  <text x="20" y="54" class="sans" font-size="19" font-weight="700" fill="${t.textPrimary}">Every line is a language, every stop a project</text>
+
+  ${linesMarkup}
+
+  <!-- Central Interchange Hub -->
+  <circle class="hub-ring" cx="${hubX}" cy="${hubY}" r="33" fill="none" stroke="${t.accent}" stroke-width="1.6" stroke-dasharray="14 8" stroke-opacity="0.8"/>
+  <circle cx="${hubX}" cy="${hubY}" r="27" fill="#070a12" stroke="${t.accentBlue}" stroke-width="2.2"/>
+  ${
+    avatarDataUri
+      ? `<image href="${avatarDataUri}" x="${hubX - 25}" y="${hubY - 25}" width="50" height="50" clip-path="url(#metroAvatar-${mode})" preserveAspectRatio="xMidYMid slice"/>`
+      : `<text x="${hubX}" y="${hubY + 6}" text-anchor="middle" class="mono" font-size="14" font-weight="800" fill="#ffffff">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
+  }
+  <rect x="${hubX - 64}" y="${hubY + 34}" width="128" height="22" rx="11" fill="${t.cardFill}" fill-opacity="0.92" stroke="${t.cardBorder}" stroke-width="1"/>
+  <text x="${hubX}" y="${hubY + 49}" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="${t.textPrimary}">@${esc(stats.login)}</text>
+
+  <text x="20" y="${H - 12}" class="mono" font-size="11" fill="${t.textMuted}">${stats.contributions} contributions · ${stats.repoCount} public repositories · ${stats.languages.length} active languages</text>
+</svg>`;
+}
+
+/**
+ * 5. Clickable Pinned Repository Card SVG (embeds real Social Preview if present).
+ */
+export function generateRepoCardSVG(repo, mode = 'dark') {
+  const t = THEMES[mode];
+  const W = 440;
+  const H = 236;
+  const bannerH = 104;
+
+  const langName = repo.primaryLanguage?.name || 'Code';
+  const langColor = repo.primaryLanguage?.color || GITHUB_LANG_COLORS[langName] || '#64748b';
+  const icon = LANG_ICONS[langName] || fallbackIcon(langName);
+  const fullName = repo.nameWithOwner || repo.name;
+  const titleText = fullName.length > 36 ? repo.name : fullName;
+  const descLines = wrapText(repo.description || 'Repository on GitHub', 52, 2);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="${esc(fullName)}">
+  <defs>
+    <clipPath id="cardClip-${mode}">
+      <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14"/>
+    </clipPath>
+    <linearGradient id="bannerFade-${mode}" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="55%" stop-color="${t.cardBannerBg}" stop-opacity="0"/>
+      <stop offset="100%" stop-color="${t.cardFill}" stop-opacity="0.88"/>
+    </linearGradient>
+    <radialGradient id="bannerGlow-${mode}" cx="25%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="${esc(langColor)}" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="${t.cardBannerBg}" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="miniGrid-${mode}" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M 22 0 L 0 0 0 22" fill="none" stroke="${t.divider}" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+  </defs>
+  <style>
+    .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
+    .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  </style>
+
+  <g clip-path="url(#cardClip-${mode})">
+    <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14" fill="${t.cardFill}" fill-opacity="${t.cardFillOpacity}"/>
+
+    <!-- Top Cover Banner -->
+    <rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="${t.cardBannerBg}"/>
     ${
-      avatarDataUri
-        ? `<image href="${avatarDataUri}" x="${cx - 35}" y="${cy - 35}" width="70" height="70" clip-path="url(#sunAvatar)" preserveAspectRatio="xMidYMid slice"/>`
-        : `<text x="${cx}" y="${cy + 7}" text-anchor="middle" class="mono" font-size="20" font-weight="800" fill="#facc15">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
+      repo.coverDataUri
+        ? `<image href="${repo.coverDataUri}" x="1" y="1" width="${W - 2}" height="${bannerH}" preserveAspectRatio="xMidYMid meet"/>
+           <rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="url(#bannerFade-${mode})"/>
+           <rect x="${W - 44}" y="12" width="30" height="30" rx="8" fill="${esc(langColor)}" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+           <g transform="translate(${W - 38}, 18) scale(0.75)">${icon}</g>`
+        : `<rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="url(#miniGrid-${mode})"/>
+           <rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="url(#bannerGlow-${mode})"/>
+           <circle cx="42" cy="54" r="19" fill="${esc(langColor)}"/>
+           <g transform="translate(29, 41) scale(1.08)">${icon}</g>
+           <text x="74" y="60" class="sans" font-size="22" font-weight="700" fill="${t.textPrimary}">${esc(repo.name)}</text>`
     }
 
-    ${planets}
-    ${comets}
+    <!-- Repo Metadata Body -->
+    <text x="20" y="132" class="sans" font-size="15.5" font-weight="700" fill="${t.textPrimary}">${esc(titleText)}</text>
+    ${descLines
+      .map(
+        (line, idx) =>
+          `<text x="20" y="${155 + idx * 18}" class="sans" font-size="12.5" fill="${t.textSecondary}">${esc(line)}</text>`
+      )
+      .join('')}
 
-    <text x="${W - 34}" y="${H - 22}" text-anchor="end" class="mono" font-size="11" fill="#64748b">planets = languages · moons = repos · comets = recent pushes</text>
+    <!-- Footer Stats -->
+    <line x1="20" y1="196" x2="${W - 20}" y2="196" stroke="${t.divider}" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="25" cy="215" r="4.5" fill="${esc(langColor)}"/>
+    <text x="36" y="219" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(langName)}</text>
+
+    <!-- Star & Fork counts -->
+    <path d="M 142 209 l 2 4 4.4.6 -3.2 3.1 .8 4.4 -4-2.1 -4 2.1 .8-4.4 -3.2-3.1 4.4-.6 z" fill="${t.textMuted}"/>
+    <text x="153" y="219" class="mono" font-size="11.5" fill="${t.textMuted}">${repo.stargazerCount || 0}</text>
+
+    <circle cx="192" cy="211" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <circle cx="198" cy="211" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <circle cx="195" cy="220" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <path d="M192 213 v2 h6 v-2 M195 215 v3" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <text x="205" y="219" class="mono" font-size="11.5" fill="${t.textMuted}">${repo.forkCount || 0}</text>
+
+    <text x="${W - 20}" y="219" text-anchor="end" class="mono" font-size="11" fill="${t.accent}">VIEW REPO →</text>
   </g>
-  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18" fill="none" stroke="#1e293b" stroke-width="1"/>
+  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14" fill="none" stroke="${t.cardBorder}" stroke-width="1.2"/>
 </svg>`;
+}
+
+async function writeDualTheme(baseName, generatorFn) {
+  await fs.writeFile(path.join(OUT_DIR, `${baseName}-dark.svg`), generatorFn('dark'), 'utf8');
+  await fs.writeFile(path.join(OUT_DIR, `${baseName}-light.svg`), generatorFn('light'), 'utf8');
 }
 
 async function main() {
@@ -730,30 +1065,50 @@ async function main() {
     throw new Error('Missing GITHUB_USER environment variable.');
   }
 
-  const user = await fetchGitHubData();
-  const stats = computeStats(user);
-  const avatarDataUri = await fetchAvatarBase64(user.avatarUrl);
+  const { user, pinnedRepos } = await fetchGitHubData();
+  const stats = computeStats(user, pinnedRepos);
+  const avatarDataUri = await fetchImageBase64(user.avatarUrl);
 
   await fs.mkdir(OUT_DIR, { recursive: true });
-  await fs.writeFile(
-    path.join(OUT_DIR, 'living-identity.svg'),
-    generateLivingIdentitySVG(stats, avatarDataUri),
-    'utf8'
-  );
-  await fs.writeFile(
-    path.join(OUT_DIR, 'solar-system.svg'),
-    generateSolarSystemSVG(stats, avatarDataUri),
-    'utf8'
-  );
 
-  console.log('Generated dynamic profile SVGs in dist/:', {
+  // Main dynamic visualizations (dark + light transparent variants)
+  await writeDualTheme('living-identity', (m) => generateLivingIdentitySVG(stats, avatarDataUri, m));
+  await writeDualTheme('solar-system', (m) => generateSolarSystemSVG(stats, avatarDataUri, m));
+  await writeDualTheme('commit-metro', (m) => generateCommitMetroSVG(stats, avatarDataUri, m));
+
+  // Minimalist animated SVG section headers
+  const sections = [
+    ['section-overview', '01 //', 'ENGINEERING FOCUS'],
+    ['section-orbit', '02 //', 'LANGUAGE ORBIT'],
+    ['section-metro', '03 //', 'COMMIT METRO'],
+    ['section-projects', '04 //', 'PINNED & FEATURED PROJECTS'],
+    ['section-stack', '05 //', 'STACK BY DOMAIN'],
+    ['section-activity', '06 //', 'CONTRIBUTION ACTIVITY'],
+  ];
+  for (const [slug, idxLabel, title] of sections) {
+    await writeDualTheme(slug, (m) => generateSectionHeaderSVG(idxLabel, title, m));
+  }
+
+  // Clickable pinned project cards (fall back to top public repos if fewer than 2 pinned)
+  const cardRepos = [...stats.pinnedRepos];
+  for (const r of stats.repos) {
+    if (cardRepos.length >= 2) break;
+    if (!cardRepos.some((p) => p.name.toLowerCase() === r.name.toLowerCase())) {
+      cardRepos.push({ ...r, coverDataUri: '' });
+    }
+  }
+  for (let i = 0; i < Math.min(cardRepos.length, 4); i++) {
+    await writeDualTheme(`repo-card-${i}`, (m) => generateRepoCardSVG(cardRepos[i], m));
+  }
+
+  console.log('Generated transparent dark/light dynamic SVGs in dist/:', {
     login: stats.login,
     repos: stats.repoCount,
     stars: stats.totalStars,
     contributions: stats.contributions,
     followers: stats.followers,
     languages: stats.languages.map((l) => `${l.name} ${l.pctLabel}`),
-    recentRepos: stats.recentRepos,
+    pinnedCards: cardRepos.map((r) => r.nameWithOwner || r.name),
   });
 }
 
