@@ -6,9 +6,6 @@ const USERNAME = process.env.GITHUB_USER;
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const OUT_DIR = path.resolve('dist');
 
-/**
- * Escapes XML special characters so arbitrary GitHub strings never break SVG markup.
- */
 const esc = (str = '') =>
   String(str)
     .replace(/&/g, '&amp;')
@@ -17,9 +14,6 @@ const esc = (str = '') =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-/**
- * Official GitHub Linguist colors for REST / HTML fallback.
- */
 const GITHUB_LANG_COLORS = {
   Python: '#3572A5',
   TypeScript: '#3178c6',
@@ -50,9 +44,6 @@ const GITHUB_LANG_COLORS = {
   MDX: '#fcb32c',
 };
 
-/**
- * Authentic vector language icons normalized to a 24x24 viewBox.
- */
 const LANG_ICONS = {
   Python:
     '<path fill="#ffffff" d="M11.914 2C7.42 2 7.7 3.947 7.7 3.947l.005 2.016h4.29v.605H6.004S3.12 6.241 3.12 10.785c0 4.545 2.517 4.384 2.517 4.384h1.503v-2.11s-.081-2.517 2.476-2.517h4.267s2.398.039 2.398-2.318V4.358S16.645 2 11.914 2zm-2.37 1.364a.774.774 0 1 1 0 1.548.774.774 0 0 1 0-1.548z"/><path fill="#e2e8f0" d="M12.086 22c4.494 0 4.214-1.947 4.214-1.947l-.005-2.016h-4.29v-.605h5.991s2.884.327 2.884-4.217c0-4.545-2.517-4.384-2.517-4.384H16.86v2.11s.081 2.517-2.476 2.517h-4.267s-2.398-.039-2.398 2.318v3.866S7.355 22 12.086 22zm2.37-1.364a.774.774 0 1 1 0-1.548.774.774 0 0 1 0 1.548z"/>',
@@ -93,9 +84,6 @@ const fallbackIcon = (name) => {
   return `<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.9"/><text x="12" y="14.7" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="${fontSize}" font-weight="800" fill="#ffffff">${abbr}</text>`;
 };
 
-/**
- * Color tokens for transparent SVGs in GitHub Dark and Light themes.
- */
 const THEMES = {
   dark: {
     textPrimary: '#f1f5f9',
@@ -115,10 +103,11 @@ const THEMES = {
     sunRim: '#facc15',
     sunGlow: '#fbbf24',
     cardFill: '#0f172a',
-    cardFillOpacity: 0.55,
+    cardFillOpacity: 0.58,
     cardBorder: '#1e293b',
     cardBannerBg: '#0b1220',
-    metroTrackBg: '#1e293b',
+    btnFill: '#0f172a',
+    btnBorder: '#1e293b',
     metroStationFill: '#0d1117',
     metroPulse: '#ffffff',
     avatarBlend: 'mix-blend-mode: screen;',
@@ -142,10 +131,11 @@ const THEMES = {
     sunRim: '#eab308',
     sunGlow: '#f59e0b',
     cardFill: '#f8fafc',
-    cardFillOpacity: 0.85,
+    cardFillOpacity: 0.88,
     cardBorder: '#cbd5e1',
     cardBannerBg: '#e2e8f0',
-    metroTrackBg: '#cbd5e1',
+    btnFill: '#f1f5f9',
+    btnBorder: '#cbd5e1',
     metroStationFill: '#ffffff',
     metroPulse: '#0f172a',
     avatarBlend: '',
@@ -207,10 +197,6 @@ async function fetchImageBase64(url) {
   }
 }
 
-/**
- * Extracts pinned repository slugs ("owner/repo") directly from the user's
- * public GitHub profile HTML so org pins and personal pins stay in sync.
- */
 async function fetchPinnedRepoPaths(login) {
   try {
     const res = await fetch(`https://github.com/${encodeURIComponent(login)}`, {
@@ -222,9 +208,7 @@ async function fetchPinnedRepoPaths(login) {
     const paths = [];
     for (const block of blocks) {
       const m = block.match(/href="\/([^/"]+\/[^/"]+)"/);
-      if (m && m[1] && !paths.includes(m[1])) {
-        paths.push(m[1]);
-      }
+      if (m && m[1] && !paths.includes(m[1])) paths.push(m[1]);
     }
     return paths;
   } catch {
@@ -233,8 +217,7 @@ async function fetchPinnedRepoPaths(login) {
 }
 
 /**
- * Checks whether a repository has a custom uploaded Social Preview image
- * (repository-images.githubusercontent.com) on its GitHub HTML page.
+ * Fetches custom Social Preview cover (uploaded in Repo Settings -> Social preview).
  */
 async function fetchRepoCustomCover(fullName) {
   try {
@@ -254,9 +237,33 @@ async function fetchRepoCustomCover(fullName) {
 }
 
 /**
- * Fetches live user profile, contribution totals, owned repositories,
- * and pinned repositories with optional custom cover previews.
+ * Attempts to read 14-day traffic views for the profile repository using GITHUB_TOKEN.
+ * Returns null if the token scope does not permit traffic endpoints.
  */
+async function fetchProfileTrafficViews(login) {
+  if (!TOKEN) return null;
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(login)}/${encodeURIComponent(login)}/traffic/views`,
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${TOKEN}`,
+          'User-Agent': 'MauricioGM1807-profile-svg-generator',
+        },
+      }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (typeof data.count === 'number') {
+      return { count: data.count, uniques: data.uniques ?? 0 };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchGitHubData() {
   const fullQuery = `
     query($login: String!) {
@@ -365,7 +372,6 @@ async function fetchGitHubData() {
     };
   }
 
-  // Resolve pinned repositories (including organization repos pinned on the profile)
   const pinnedPaths = await fetchPinnedRepoPaths(user.login);
   const ownedByPath = new Map(
     (user.repositories?.nodes || []).map((r) => [(r.nameWithOwner || `${user.login}/${r.name}`).toLowerCase(), r])
@@ -398,13 +404,11 @@ async function fetchGitHubData() {
     pinnedRepos.push({ ...repoObj, coverDataUri });
   }
 
-  return { user, pinnedRepos };
+  const trafficViews = await fetchProfileTrafficViews(user.login);
+  return { user, pinnedRepos, trafficViews };
 }
 
-/**
- * Computes real metrics, language shares, recent repositories, and metro stations.
- */
-export function computeStats(user, pinnedRepos = []) {
+export function computeStats(user, pinnedRepos = [], trafficViews = null) {
   const repos = user.repositories?.nodes || [];
   const totalStars = repos.reduce((sum, r) => sum + (r.stargazerCount || 0), 0);
 
@@ -463,6 +467,7 @@ export function computeStats(user, pinnedRepos = []) {
     recentRepos,
     repos: projectRepos.length > 0 ? projectRepos : repos,
     pinnedRepos,
+    trafficViews,
   };
 }
 
@@ -504,38 +509,76 @@ function wrapText(text, maxChars, maxLines = 2) {
 }
 
 /**
- * 1. Minimalist Animated SVG Section Header (transparent background).
+ * 1. Sleek, unified Monospace HUD Section Header (transparent, no AI numbering).
  */
-export function generateSectionHeaderSVG(indexLabel, title, mode = 'dark') {
+export function generateSectionHeaderSVG(title, mode = 'dark') {
   const t = THEMES[mode];
   const W = 900;
-  const H = 44;
+  const H = 38;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="${esc(title)}">
   <defs>
     <linearGradient id="rule-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.7"/>
-      <stop offset="40%" stop-color="${t.divider}" stop-opacity="0.5"/>
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="${t.divider}" stop-opacity="0.45"/>
       <stop offset="100%" stop-color="${t.divider}" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <style>
     .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
-    .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    .bar-pulse { animation: barGlow 3.2s ease-in-out infinite; }
-    .title-in { animation: slideIn 0.7s ease-out both; }
-    @keyframes barGlow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
-    @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+    .dot-pulse { animation: dotPulse 3s ease-in-out infinite; }
+    .title-in { animation: titleSlide 0.65s ease-out both; }
+    @keyframes dotPulse { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
+    @keyframes titleSlide { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
   </style>
-  <rect class="bar-pulse" x="4" y="12" width="3" height="18" rx="1.5" fill="${t.accent}"/>
-  <text x="16" y="25" class="mono title-in" font-size="11.5" fill="${t.accent}" letter-spacing="2.2">${esc(indexLabel)}</text>
-  <text x="58" y="26" class="sans title-in" font-size="17" font-weight="700" fill="${t.textPrimary}" letter-spacing="0.4">${esc(title)}</text>
-  <line x1="4" y1="39" x2="${W - 4}" y2="39" stroke="url(#rule-${mode})" stroke-width="1"/>
+  <polygon class="dot-pulse" style="transform-origin: 10px 18px;" points="10,13 15,18 10,23 5,18" fill="${t.accent}"/>
+  <text x="24" y="22.5" class="mono title-in" font-size="13" font-weight="700" fill="${t.textSecondary}" letter-spacing="2.6">${esc(title.toUpperCase())}</text>
+  <line x1="4" y1="33" x2="${W - 4}" y2="33" stroke="url(#rule-${mode})" stroke-width="1"/>
 </svg>`;
 }
 
 /**
- * 2. Transparent Living Identity HUD with larger animated halftone avatar and text motion.
+ * 2. Small inline vector SVG icons for Focus bullets (replacing emojis).
+ */
+export function generateFocusIconSVG(kind, mode = 'dark') {
+  const t = THEMES[mode];
+  const paths = {
+    build: `<rect x="5" y="5" width="10" height="10" rx="2" fill="none" stroke="${t.accent}" stroke-width="1.6"/><path d="M8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3" stroke="${t.accentBlue}" stroke-width="1.5" stroke-linecap="round"/>`,
+    explore: `<circle cx="10" cy="10" r="7" fill="none" stroke="${t.accentIndigo}" stroke-width="1.4" stroke-dasharray="3 2.5"/><circle cx="10" cy="10" r="3" fill="${t.accent}"/><path d="M10 10 L15.5 4.5" stroke="${t.accent}" stroke-width="1.6" stroke-linecap="round"/>`,
+    ask: `<rect x="2.5" y="3.5" width="15" height="13" rx="2.5" fill="none" stroke="${t.accentBlue}" stroke-width="1.5"/><path d="M6 8l2.8 2L6 12" fill="none" stroke="${t.accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><line x1="10.5" y1="12" x2="14" y2="12" stroke="${t.textSecondary}" stroke-width="1.6" stroke-linecap="round"/>`,
+  };
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20">${paths[kind] || paths.build}</svg>`;
+}
+
+/**
+ * 3. Custom Transparent HUD Action / Telemetry Pills (replacing broken external counters).
+ */
+export function generateActionPillSVG(label, iconKind, accentHex, mode = 'dark') {
+  const t = THEMES[mode];
+  const charW = 7.4;
+  const textW = Math.round(label.length * charW);
+  const W = Math.max(118, 46 + textW + 18);
+  const H = 34;
+
+  const icons = {
+    mail: `<rect x="13" y="10.5" width="14" height="11" rx="2" fill="none" stroke="${accentHex}" stroke-width="1.5"/><path d="M13.5 11.5l6.5 5 6.5-5" fill="none" stroke="${accentHex}" stroke-width="1.5" stroke-linecap="round"/>`,
+    linkedin: `<rect x="13.5" y="10" width="13" height="13" rx="2.5" fill="none" stroke="${accentHex}" stroke-width="1.5"/><path d="M17 15.2v4.3M17 13v.3M20.2 19.5v-2.6a1.7 1.7 0 0 1 3.4 0v2.6" fill="none" stroke="${accentHex}" stroke-width="1.5" stroke-linecap="round"/>`,
+    repos: `<path d="M14.5 10.5h11a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5V12a1.5 1.5 0 0 1 1.5-1.5z" fill="none" stroke="${accentHex}" stroke-width="1.5"/><path d="M13 14.5h14" stroke="${accentHex}" stroke-width="1.2"/>`,
+    pulse: `<circle cx="19" cy="17" r="4.5" fill="${accentHex}" fill-opacity="0.22"/><circle cx="19" cy="17" r="2.2" fill="${accentHex}"/>`,
+  };
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(label)}">
+  <style>
+    .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="8" fill="${t.btnFill}" fill-opacity="0.88" stroke="${t.btnBorder}" stroke-width="1.1"/>
+  ${icons[iconKind] || icons.pulse}
+  <text x="36" y="21" class="mono" font-size="11.5" font-weight="600" fill="${t.textPrimary}" letter-spacing="0.6">${esc(label)}</text>
+</svg>`;
+}
+
+/**
+ * 4. Transparent Living Identity HUD with high-visibility avatar hologram animations.
  */
 export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
@@ -577,8 +620,8 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Living Identity for ${esc(stats.name)}">
   <defs>
     <radialGradient id="hudAura-${mode}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="${t.accentBlue}" stop-opacity="${mode === 'dark' ? '0.24' : '0.14'}"/>
-      <stop offset="55%" stop-color="${t.accentIndigo}" stop-opacity="${mode === 'dark' ? '0.09' : '0.05'}"/>
+      <stop offset="0%" stop-color="${t.accentBlue}" stop-opacity="${mode === 'dark' ? '0.26' : '0.15'}"/>
+      <stop offset="55%" stop-color="${t.accentIndigo}" stop-opacity="${mode === 'dark' ? '0.10' : '0.06'}"/>
       <stop offset="100%" stop-color="${t.accentBlue}" stop-opacity="0"/>
     </radialGradient>
 
@@ -587,6 +630,12 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
       <stop offset="12%" stop-color="${t.divider}" stop-opacity="0.75"/>
       <stop offset="88%" stop-color="${t.divider}" stop-opacity="0.75"/>
       <stop offset="100%" stop-color="${t.divider}" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="laserGrad-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0"/>
+      <stop offset="50%" stop-color="${t.accent}" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="${t.accent}" stop-opacity="0"/>
     </linearGradient>
 
     <pattern id="nameDots-${mode}" width="4" height="4" patternUnits="userSpaceOnUse">
@@ -598,42 +647,48 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
     </pattern>
 
     <mask id="holoAvatarMask-${mode}">
-      <rect x="${hudCx - 110}" y="${hudCy - 110}" width="220" height="220" fill="url(#holoDotPattern-${mode})"/>
+      <rect x="${hudCx - 115}" y="${hudCy - 115}" width="230" height="230" fill="url(#holoDotPattern-${mode})"/>
     </mask>
 
     <clipPath id="hudAvatarClip-${mode}">
-      <circle cx="${hudCx}" cy="${hudCy}" r="102"/>
+      <circle cx="${hudCx}" cy="${hudCy}" r="106"/>
     </clipPath>
   </defs>
 
   <style>
     .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
     .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
-    .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 36s linear infinite; }
-    .ring-ccw { transform-origin: ${hudCx}px ${hudCy}px; animation: ccw 24s linear infinite; }
-    .ring-outer { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 52s linear infinite; }
+    .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 26s linear infinite; }
+    .ring-ccw { transform-origin: ${hudCx}px ${hudCy}px; animation: ccw 17s linear infinite; }
+    .ring-outer { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 44s linear infinite; }
+    .radar-sweep { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 8s linear infinite; }
     .holo-avatar {
       transform-origin: ${hudCx}px ${hudCy}px;
-      animation: holoAppear 1.2s ease-out forwards, holoFloat 6s ease-in-out 1.2s infinite;
+      animation: holoAppear 1.1s ease-out forwards, holoBreath 4.2s ease-in-out 1.1s infinite;
     }
+    .laser-line { animation: laserScan 3.6s ease-in-out infinite; }
     .fade-up { animation: fadeUp 0.85s ease-out both; }
-    .eyebrow-glow { animation: eyebrowPulse 4s ease-in-out infinite; }
+    .eyebrow-glow { animation: eyebrowPulse 3.5s ease-in-out infinite; }
     @keyframes cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
     @keyframes holoAppear {
-      0% { opacity: 0; transform: scale(0.86); }
+      0% { opacity: 0; transform: scale(0.84); }
       100% { opacity: 0.96; transform: scale(1); }
     }
-    @keyframes holoFloat {
-      0%, 100% { opacity: 0.88; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.025); }
+    @keyframes holoBreath {
+      0%, 100% { opacity: 0.82; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    @keyframes laserScan {
+      0%, 100% { transform: translateY(-92px); opacity: 0.15; }
+      50% { transform: translateY(92px); opacity: 0.85; }
     }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes eyebrowPulse {
-      0%, 100% { opacity: 0.75; }
+      0%, 100% { opacity: 0.7; }
       50% { opacity: 1; }
     }
   </style>
@@ -663,18 +718,32 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
     .join('')}
 
   <!-- Right Larger Animated HUD Orbital Avatar -->
-  <circle cx="${hudCx}" cy="${hudCy}" r="185" fill="url(#hudAura-${mode})"/>
-  <circle class="ring-outer" cx="${hudCx}" cy="${hudCy}" r="168" fill="none" stroke="${t.accent}" stroke-width="0.85" stroke-opacity="0.22" stroke-dasharray="3 14"/>
-  <circle class="ring-cw" cx="${hudCx}" cy="${hudCy}" r="154" fill="none" stroke="${t.accentBlue}" stroke-width="1.15" stroke-opacity="0.38" stroke-dasharray="72 22 14 24 96 28"/>
-  <circle class="ring-ccw" cx="${hudCx}" cy="${hudCy}" r="136" fill="none" stroke="${t.accentIndigo}" stroke-width="1.4" stroke-opacity="0.56" stroke-dasharray="54 50 24 38"/>
+  <circle cx="${hudCx}" cy="${hudCy}" r="188" fill="url(#hudAura-${mode})"/>
+  <circle class="ring-outer" cx="${hudCx}" cy="${hudCy}" r="170" fill="none" stroke="${t.accent}" stroke-width="0.9" stroke-opacity="0.25" stroke-dasharray="3 13"/>
+  <g class="ring-cw">
+    <circle cx="${hudCx}" cy="${hudCy}" r="154" fill="none" stroke="${t.accentBlue}" stroke-width="1.25" stroke-opacity="0.44" stroke-dasharray="74 22 14 24 96 28"/>
+    <circle cx="${hudCx}" cy="${hudCy - 154}" r="3" fill="${t.accent}"/>
+  </g>
+  <g class="ring-ccw">
+    <circle cx="${hudCx}" cy="${hudCy}" r="136" fill="none" stroke="${t.accentIndigo}" stroke-width="1.5" stroke-opacity="0.6" stroke-dasharray="54 50 24 38"/>
+    <circle cx="${hudCx + 136}" cy="${hudCy}" r="2.6" fill="${t.accentIndigo}"/>
+  </g>
+
+  <!-- Active Radar Sweep Arc -->
+  <path class="radar-sweep" d="M ${hudCx} ${hudCy} L ${hudCx} ${hudCy - 118} A 118 118 0 0 1 ${hudCx + 84} ${hudCy - 82} Z" fill="${t.accent}" fill-opacity="${mode === 'dark' ? '0.07' : '0.05'}"/>
 
   <g class="holo-avatar" clip-path="url(#hudAvatarClip-${mode})" style="${t.avatarBlend}">
-    ${t.avatarBackdrop ? `<circle cx="${hudCx}" cy="${hudCy}" r="102" fill="#0f172a" fill-opacity="0.92"/>` : ''}
+    ${t.avatarBackdrop ? `<circle cx="${hudCx}" cy="${hudCy}" r="106" fill="#0f172a" fill-opacity="0.92"/>` : ''}
     ${
       avatarDataUri
-        ? `<image href="${avatarDataUri}" x="${hudCx - 102}" y="${hudCy - 102}" width="204" height="204" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask-${mode})" opacity="0.97"/>`
-        : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="42" font-weight="800" fill="${t.accent}">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
+        ? `<image href="${avatarDataUri}" x="${hudCx - 106}" y="${hudCy - 106}" width="212" height="212" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask-${mode})" opacity="0.98"/>`
+        : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="44" font-weight="800" fill="${t.accent}">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
     }
+  </g>
+
+  <!-- Crisp holographic laser line inside avatar circle -->
+  <g clip-path="url(#hudAvatarClip-${mode})">
+    <rect class="laser-line" x="${hudCx - 106}" y="${hudCy - 1}" width="212" height="2" fill="url(#laserGrad-${mode})"/>
   </g>
 
   <!-- Divider and Real Metrics -->
@@ -684,7 +753,7 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
 }
 
 /**
- * 3. Transparent Dynamic Solar System with real moving comets and 3D language planets.
+ * 5. Transparent Dynamic Solar System with moving comets.
  */
 export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
@@ -777,7 +846,6 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
       </g>`;
   });
 
-  // Real moving comets sweeping across open sky zones
   const cometConfigs = [
     { sx: 90, sy: 76, ex: 740, ey: 146, dur: 15, delay: -4, tailDx: -72, tailDy: -8 },
     { sx: 70, sy: 410, ex: 640, ey: 472, dur: 19, delay: -9, tailDx: -70, tailDy: -8 },
@@ -848,7 +916,6 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 
   ${orbitRings}
 
-  <!-- Central Sun -->
   <circle class="sun-glow" cx="${cx}" cy="${cy}" r="118" fill="url(#sunHalo-${mode})"/>
   <circle cx="${cx}" cy="${cy}" r="38" fill="#070a12" stroke="${t.sunRim}" stroke-width="2.6"/>
   ${
@@ -865,7 +932,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 }
 
 /**
- * 4. Transparent Commit Metro Map: language lines, repository stations, and animated trains.
+ * 6. Transparent Commit Metro Map where train capsules rotate along the exact track angle.
  */
 export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
@@ -879,7 +946,7 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
   const yStep = metroLangs.length > 1 ? 52 : 0;
 
   let linesMarkup = '';
-  let trainKeyframes = '';
+  const lightBgLangs = new Set(['JavaScript', 'Shell', 'MDX']);
 
   metroLangs.forEach((lang, i) => {
     const yLine = yStart + i * yStep;
@@ -888,40 +955,23 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
     const color = lang.color || t.accentBlue;
     const icon = LANG_ICONS[lang.name] || fallbackIcon(lang.name);
 
-    // Track path from left pill -> hub -> right terminal
     const pathD = `M 148 ${yLine} L ${bendX} ${yLine} L ${hubX} ${hubY} L ${rightBendX} ${yLine} L 872 ${yLine}`;
 
-    // Pick a real repo for this language station
     const stationRepo = (lang.repoNames && lang.repoNames[0]) || stats.recentRepos[i] || '';
     const stationLabel = stationRepo.length > 20 ? `${stationRepo.slice(0, 18)}...` : stationRepo;
     const stationX = 248 + (i % 2) * 32;
 
-    const dur = 5.2 + i * 1.1;
-    const delay = -(i * 1.6);
-    trainKeyframes += `
-    .train-${i} { animation: trainMove-${i} ${dur}s linear ${delay}s infinite; }
-    @keyframes trainMove-${i} {
-      0% { transform: translate(160px, ${yLine}px); opacity: 0; }
-      8% { opacity: 1; }
-      30% { transform: translate(${bendX}px, ${yLine}px); }
-      50% { transform: translate(${hubX}px, ${hubY}px); }
-      70% { transform: translate(${rightBendX}px, ${yLine}px); }
-      92% { opacity: 1; }
-      100% { transform: translate(860px, ${yLine}px); opacity: 0; }
-    }`;
-
+    const dur = 5.4 + i * 1.1;
+    const begin = -(i * 1.6);
     const pillLabel = `${lang.name.toUpperCase().slice(0, 10)} ${lang.pctLabel}`;
-    const lightBgLangs = new Set(['JavaScript', 'Shell', 'MDX']);
     const pillTextColor = lightBgLangs.has(lang.name) ? '#0f172a' : '#ffffff';
 
     linesMarkup += `
       <path d="${pathD}" fill="none" stroke="${esc(color)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.88"/>
-      <!-- Left Language Pill -->
       <rect x="20" y="${yLine - 13}" width="132" height="26" rx="13" fill="${esc(color)}"/>
       <g transform="translate(27, ${yLine - 8}) scale(0.66)">${icon}</g>
       <text x="48" y="${yLine + 4}" class="mono" font-size="10.2" font-weight="700" fill="${pillTextColor}">${esc(pillLabel)}</text>
 
-      <!-- Station Stop -->
       ${
         stationLabel
           ? `<circle cx="${stationX}" cy="${yLine}" r="5.5" fill="${t.metroStationFill}" stroke="${esc(color)}" stroke-width="2.6"/>
@@ -929,9 +979,11 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
           : ''
       }
 
-      <!-- Animated Train Pulse -->
-      <g class="train-${i}" transform="translate(${Math.round((rightBendX + 860) / 2)}, ${yLine})">
-        <rect x="-8" y="-3.5" width="16" height="7" rx="3.5" fill="${t.metroPulse}" stroke="${esc(color)}" stroke-width="1.4"/>
+      <!-- Train capsule aligned cleanly to the track angle via SMIL rotate="auto" -->
+      <g opacity="0">
+        <animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${pathD}" rotate="auto" calcMode="linear"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.92;1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
+        <rect x="-9" y="-3.5" width="18" height="7" rx="3.5" fill="${t.metroPulse}" stroke="${esc(color)}" stroke-width="1.5"/>
       </g>`;
   });
 
@@ -946,7 +998,6 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
     .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     .hub-ring { transform-origin: ${hubX}px ${hubY}px; animation: hubSpin 20s linear infinite; }
     @keyframes hubSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    ${trainKeyframes}
   </style>
 
   <text x="20" y="30" class="mono" font-size="11" fill="${t.accent}" letter-spacing="2.2">COMMIT METRO</text>
@@ -954,7 +1005,6 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
 
   ${linesMarkup}
 
-  <!-- Central Interchange Hub -->
   <circle class="hub-ring" cx="${hubX}" cy="${hubY}" r="33" fill="none" stroke="${t.accent}" stroke-width="1.6" stroke-dasharray="14 8" stroke-opacity="0.8"/>
   <circle cx="${hubX}" cy="${hubY}" r="27" fill="#070a12" stroke="${t.accentBlue}" stroke-width="2.2"/>
   ${
@@ -970,13 +1020,13 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
 }
 
 /**
- * 5. Clickable Pinned Repository Card SVG (embeds real Social Preview if present).
+ * 7. Clickable Pinned Repository Card SVG with full-bleed cover framing.
  */
 export function generateRepoCardSVG(repo, mode = 'dark') {
   const t = THEMES[mode];
   const W = 440;
-  const H = 236;
-  const bannerH = 104;
+  const H = 256;
+  const bannerH = 124;
 
   const langName = repo.primaryLanguage?.name || 'Code';
   const langColor = repo.primaryLanguage?.color || GITHUB_LANG_COLORS[langName] || '#64748b';
@@ -990,9 +1040,15 @@ export function generateRepoCardSVG(repo, mode = 'dark') {
     <clipPath id="cardClip-${mode}">
       <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14"/>
     </clipPath>
+    <clipPath id="bannerClip-${mode}">
+      <rect x="1" y="1" width="${W - 2}" height="${bannerH}"/>
+    </clipPath>
+    <filter id="coverBlur-${mode}" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
     <linearGradient id="bannerFade-${mode}" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="55%" stop-color="${t.cardBannerBg}" stop-opacity="0"/>
-      <stop offset="100%" stop-color="${t.cardFill}" stop-opacity="0.88"/>
+      <stop offset="60%" stop-color="${t.cardBannerBg}" stop-opacity="0"/>
+      <stop offset="100%" stop-color="${t.cardFill}" stop-opacity="0.92"/>
     </linearGradient>
     <radialGradient id="bannerGlow-${mode}" cx="25%" cy="40%" r="70%">
       <stop offset="0%" stop-color="${esc(langColor)}" stop-opacity="0.32"/>
@@ -1014,42 +1070,44 @@ export function generateRepoCardSVG(repo, mode = 'dark') {
     <rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="${t.cardBannerBg}"/>
     ${
       repo.coverDataUri
-        ? `<image href="${repo.coverDataUri}" x="1" y="1" width="${W - 2}" height="${bannerH}" preserveAspectRatio="xMidYMid meet"/>
-           <rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="url(#bannerFade-${mode})"/>
+        ? `<g clip-path="url(#bannerClip-${mode})">
+             <image href="${repo.coverDataUri}" x="-20" y="-20" width="${W + 40}" height="${bannerH + 40}" preserveAspectRatio="xMidYMid slice" filter="url(#coverBlur-${mode})" opacity="0.55"/>
+             <image href="${repo.coverDataUri}" x="1" y="1" width="${W - 2}" height="${bannerH}" preserveAspectRatio="xMidYMid meet"/>
+             <rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="url(#bannerFade-${mode})"/>
+           </g>
            <rect x="${W - 44}" y="12" width="30" height="30" rx="8" fill="${esc(langColor)}" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
            <g transform="translate(${W - 38}, 18) scale(0.75)">${icon}</g>`
         : `<rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="url(#miniGrid-${mode})"/>
            <rect x="1" y="1" width="${W - 2}" height="${bannerH}" fill="url(#bannerGlow-${mode})"/>
-           <circle cx="42" cy="54" r="19" fill="${esc(langColor)}"/>
-           <g transform="translate(29, 41) scale(1.08)">${icon}</g>
-           <text x="74" y="60" class="sans" font-size="22" font-weight="700" fill="${t.textPrimary}">${esc(repo.name)}</text>`
+           <circle cx="46" cy="64" r="21" fill="${esc(langColor)}"/>
+           <g transform="translate(32, 50) scale(1.16)">${icon}</g>
+           <text x="80" y="71" class="sans" font-size="22" font-weight="700" fill="${t.textPrimary}">${esc(repo.name)}</text>`
     }
 
     <!-- Repo Metadata Body -->
-    <text x="20" y="132" class="sans" font-size="15.5" font-weight="700" fill="${t.textPrimary}">${esc(titleText)}</text>
+    <text x="20" y="152" class="sans" font-size="15.5" font-weight="700" fill="${t.textPrimary}">${esc(titleText)}</text>
     ${descLines
       .map(
         (line, idx) =>
-          `<text x="20" y="${155 + idx * 18}" class="sans" font-size="12.5" fill="${t.textSecondary}">${esc(line)}</text>`
+          `<text x="20" y="${175 + idx * 18}" class="sans" font-size="12.5" fill="${t.textSecondary}">${esc(line)}</text>`
       )
       .join('')}
 
     <!-- Footer Stats -->
-    <line x1="20" y1="196" x2="${W - 20}" y2="196" stroke="${t.divider}" stroke-opacity="0.45" stroke-width="1"/>
-    <circle cx="25" cy="215" r="4.5" fill="${esc(langColor)}"/>
-    <text x="36" y="219" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(langName)}</text>
+    <line x1="20" y1="216" x2="${W - 20}" y2="216" stroke="${t.divider}" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="25" cy="235" r="4.5" fill="${esc(langColor)}"/>
+    <text x="36" y="239" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(langName)}</text>
 
-    <!-- Star & Fork counts -->
-    <path d="M 142 209 l 2 4 4.4.6 -3.2 3.1 .8 4.4 -4-2.1 -4 2.1 .8-4.4 -3.2-3.1 4.4-.6 z" fill="${t.textMuted}"/>
-    <text x="153" y="219" class="mono" font-size="11.5" fill="${t.textMuted}">${repo.stargazerCount || 0}</text>
+    <path d="M 142 229 l 2 4 4.4.6 -3.2 3.1 .8 4.4 -4-2.1 -4 2.1 .8-4.4 -3.2-3.1 4.4-.6 z" fill="${t.textMuted}"/>
+    <text x="153" y="239" class="mono" font-size="11.5" fill="${t.textMuted}">${repo.stargazerCount || 0}</text>
 
-    <circle cx="192" cy="211" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
-    <circle cx="198" cy="211" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
-    <circle cx="195" cy="220" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
-    <path d="M192 213 v2 h6 v-2 M195 215 v3" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
-    <text x="205" y="219" class="mono" font-size="11.5" fill="${t.textMuted}">${repo.forkCount || 0}</text>
+    <circle cx="192" cy="231" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <circle cx="198" cy="231" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <circle cx="195" cy="240" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <path d="M192 233 v2 h6 v-2 M195 235 v3" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <text x="205" y="239" class="mono" font-size="11.5" fill="${t.textMuted}">${repo.forkCount || 0}</text>
 
-    <text x="${W - 20}" y="219" text-anchor="end" class="mono" font-size="11" fill="${t.accent}">VIEW REPO →</text>
+    <text x="${W - 20}" y="239" text-anchor="end" class="mono" font-size="11" fill="${t.accent}">VIEW REPO →</text>
   </g>
   <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="14" fill="none" stroke="${t.cardBorder}" stroke-width="1.2"/>
 </svg>`;
@@ -1065,31 +1123,48 @@ async function main() {
     throw new Error('Missing GITHUB_USER environment variable.');
   }
 
-  const { user, pinnedRepos } = await fetchGitHubData();
-  const stats = computeStats(user, pinnedRepos);
+  const { user, pinnedRepos, trafficViews } = await fetchGitHubData();
+  const stats = computeStats(user, pinnedRepos, trafficViews);
   const avatarDataUri = await fetchImageBase64(user.avatarUrl);
 
   await fs.mkdir(OUT_DIR, { recursive: true });
 
-  // Main dynamic visualizations (dark + light transparent variants)
   await writeDualTheme('living-identity', (m) => generateLivingIdentitySVG(stats, avatarDataUri, m));
   await writeDualTheme('solar-system', (m) => generateSolarSystemSVG(stats, avatarDataUri, m));
   await writeDualTheme('commit-metro', (m) => generateCommitMetroSVG(stats, avatarDataUri, m));
 
-  // Minimalist animated SVG section headers
+  // Unified HUD section headers (no AI numbering)
   const sections = [
-    ['section-overview', '01 //', 'ENGINEERING FOCUS'],
-    ['section-orbit', '02 //', 'LANGUAGE ORBIT'],
-    ['section-metro', '03 //', 'COMMIT METRO'],
-    ['section-projects', '04 //', 'PINNED & FEATURED PROJECTS'],
-    ['section-stack', '05 //', 'STACK BY DOMAIN'],
-    ['section-activity', '06 //', 'CONTRIBUTION ACTIVITY'],
+    ['section-overview', 'Engineering Focus'],
+    ['section-orbit', 'Language Orbit'],
+    ['section-metro', 'Commit Metro'],
+    ['section-projects', 'Pinned Projects'],
+    ['section-stack', 'Stack by Domain'],
+    ['section-activity', 'Contribution Activity'],
   ];
-  for (const [slug, idxLabel, title] of sections) {
-    await writeDualTheme(slug, (m) => generateSectionHeaderSVG(idxLabel, title, m));
+  for (const [slug, title] of sections) {
+    await writeDualTheme(slug, (m) => generateSectionHeaderSVG(title, m));
   }
 
-  // Clickable pinned project cards (fall back to top public repos if fewer than 2 pinned)
+  // Vector icons for Focus bullets (replacing emojis)
+  for (const kind of ['build', 'explore', 'ask']) {
+    await writeDualTheme(`icon-${kind}`, (m) => generateFocusIconSVG(kind, m));
+  }
+
+  // Custom matching SVG buttons & telemetry pill
+  await writeDualTheme('btn-email', (m) => generateActionPillSVG('EMAIL', 'mail', THEMES[m].accent, m));
+  await writeDualTheme('btn-linkedin', (m) => generateActionPillSVG('LINKEDIN', 'linkedin', THEMES[m].accentBlue, m));
+  await writeDualTheme('btn-all-repos', (m) =>
+    generateActionPillSVG(`VIEW ALL PUBLIC REPOSITORIES (${stats.repoCount}) →`, 'repos', THEMES[m].accent, m)
+  );
+  const telemetryLabel = stats.trafficViews
+    ? `14D VIEWS · ${stats.trafficViews.count}`
+    : `ACTIVE REPOS · ${stats.repoCount}`;
+  await writeDualTheme('badge-telemetry', (m) =>
+    generateActionPillSVG(telemetryLabel, 'pulse', THEMES[m].accentIndigo, m)
+  );
+
+  // Clickable pinned project cards
   const cardRepos = [...stats.pinnedRepos];
   for (const r of stats.repos) {
     if (cardRepos.length >= 2) break;
@@ -1101,13 +1176,11 @@ async function main() {
     await writeDualTheme(`repo-card-${i}`, (m) => generateRepoCardSVG(cardRepos[i], m));
   }
 
-  console.log('Generated transparent dark/light dynamic SVGs in dist/:', {
+  console.log('Generated upgraded profile SVGs in dist/:', {
     login: stats.login,
     repos: stats.repoCount,
-    stars: stats.totalStars,
     contributions: stats.contributions,
-    followers: stats.followers,
-    languages: stats.languages.map((l) => `${l.name} ${l.pctLabel}`),
+    trafficViews: stats.trafficViews,
     pinnedCards: cardRepos.map((r) => r.nameWithOwner || r.name),
   });
 }

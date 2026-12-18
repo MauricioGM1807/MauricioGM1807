@@ -8,12 +8,24 @@
 
 <div align="center">
   <a href="mailto:mgomezmarquez1807@gmail.com">
-    <img src="https://img.shields.io/badge/Email-0f172a?style=for-the-badge&logo=gmail&logoColor=38bdf8" alt="Email" />
-  </a>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-light.svg" />
+      <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" height="34" alt="Email" />
+    </picture>
+  </a>&nbsp;
   <a href="https://linkedin.com/in/mgomezm" target="_blank">
-    <img src="https://img.shields.io/badge/LinkedIn-0f172a?style=for-the-badge&logo=linkedin&logoColor=38bdf8" alt="LinkedIn" />
-  </a>
-  <img src="https://profile-counter.deno.dev/MauricioGM1807/count.svg" height="28" alt="Visitor's Count" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-light.svg" />
+      <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" height="34" alt="LinkedIn" />
+    </picture>
+  </a>&nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/badge-telemetry-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/badge-telemetry-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/badge-telemetry-dark.svg" height="34" alt="Profile Telemetry" />
+  </picture>
 </div>
 
 <br />
@@ -22,15 +34,36 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-overview-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-overview-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-overview-dark.svg" width="100%" alt="01 Engineering Focus" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-overview-dark.svg" width="100%" alt="Engineering Focus" />
   </picture>
 </div>
 
 > **Electronics Engineering Student & Full-Stack Developer.** I build embedded systems, robotics hardware, and web platforms engineered for real-world operation.
 
-- 🔭 **Building:** Full-stack web applications and hardware-connected interfaces with `TypeScript`, `Next.js`, `PHP`, and `C/C++`.
-- 🌱 **Exploring:** Advanced Control Systems, FPGA Architectures, and practical local / applied AI workflows.
-- 💬 **Ask me about:** `ESP32` / `STM32` / `Arduino`, PCB Design, `Python`, `MySQL`, and `Linux`.
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-build-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-build-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-build-dark.svg" width="16" height="16" align="absmiddle" alt="" />
+  </picture>
+  &nbsp;<strong>Building:</strong> Full-stack web applications and hardware-connected interfaces with <code>TypeScript</code>, <code>Next.js</code>, <code>PHP</code>, and <code>C/C++</code>.
+</p>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-explore-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-explore-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-explore-dark.svg" width="16" height="16" align="absmiddle" alt="" />
+  </picture>
+  &nbsp;<strong>Exploring:</strong> Advanced Control Systems, FPGA Architectures, and practical local / applied AI workflows.
+</p>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-ask-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-ask-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/icon-ask-dark.svg" width="16" height="16" align="absmiddle" alt="" />
+  </picture>
+  &nbsp;<strong>Ask me about:</strong> <code>ESP32</code> / <code>STM32</code> / <code>Arduino</code>, PCB Design, <code>Python</code>, <code>MySQL</code>, and <code>Linux</code>.
+</p>
 
 <br />
 
@@ -38,7 +71,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-orbit-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-orbit-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-orbit-dark.svg" width="100%" alt="02 Language Orbit" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-orbit-dark.svg" width="100%" alt="Language Orbit" />
   </picture>
 </div>
 
@@ -56,7 +89,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-metro-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-metro-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-metro-dark.svg" width="100%" alt="03 Commit Metro" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-metro-dark.svg" width="100%" alt="Commit Metro" />
   </picture>
 </div>
 
@@ -74,7 +107,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-projects-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-projects-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-projects-dark.svg" width="100%" alt="04 Pinned and Featured Projects" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-projects-dark.svg" width="100%" alt="Pinned Projects" />
   </picture>
 </div>
 
@@ -97,11 +130,15 @@
 
 <br />
 
-| Project | Summary | Core Stack | Links |
-| :--- | :--- | :--- | :--- |
-| **[choki-spaceapps-proyect](https://github.com/MauricioGM1807/choki-spaceapps-proyect)** | Wildfire monitoring & data intelligence platform built for NASA Space Apps. | `Python` · `JavaScript` · `HTML/CSS` | [Repo](https://github.com/MauricioGM1807/choki-spaceapps-proyect) · [Live](https://itchrobotec.com/choki/web/) |
-| **[AstraMemory](https://github.com/MauricioGM1807/AstraMemory)** | TypeScript memory & context tooling architecture. | `TypeScript` | [Repo](https://github.com/MauricioGM1807/AstraMemory) |
-| **[LineFollower-General-Lee-Version-2](https://github.com/RoboTec-ITCH/LineFollower-General-Lee-Version-2)** | High-speed Arduino Nano line follower with 16-sensor array & dynamic tuning. | `C/C++` · `Arduino` · `Control` | [Repo](https://github.com/RoboTec-ITCH/LineFollower-General-Lee-Version-2) |
+<div align="center">
+  <a href="https://github.com/MauricioGM1807?tab=repositories">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-light.svg" />
+      <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-dark.svg" height="34" alt="View all public repositories" />
+    </picture>
+  </a>
+</div>
 
 <br />
 
@@ -109,7 +146,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-stack-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-stack-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-stack-dark.svg" width="100%" alt="05 Stack by Domain" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-stack-dark.svg" width="100%" alt="Stack by Domain" />
   </picture>
 </div>
 
@@ -127,7 +164,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-activity-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-activity-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-activity-dark.svg" width="100%" alt="06 Contribution Activity" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-activity-dark.svg" width="100%" alt="Contribution Activity" />
   </picture>
 </div>
 
