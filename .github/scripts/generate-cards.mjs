@@ -1091,94 +1091,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 }
 
 /**
- * 6. Transparent Commit Metro Map where train capsules rotate along the exact track angle.
- */
-export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
-  const t = THEMES[mode];
-  const metroLangs = stats.languages.slice(0, 8);
-  const count = metroLangs.length;
-  const yStart = 68;
-  const yStep = count <= 4 ? 50 : count <= 6 ? 45 : 40;
-  const H = Math.max(268, yStart + Math.max(0, count - 1) * yStep + 94);
-  const W = 760;
-  const hubX = 472;
-  const hubY = count > 0 ? Math.round(yStart + ((count - 1) * yStep) / 2) : 138;
-
-  let linesMarkup = '';
-  const lightBgLangs = new Set(['JavaScript', 'Shell', 'MDX']);
-
-  metroLangs.forEach((lang, i) => {
-    const yLine = yStart + i * yStep;
-    const distFromMid = Math.abs(i - (count - 1) / 2);
-    const bendX = Math.round(366 - distFromMid * 10);
-    const rightBendX = Math.round(578 + distFromMid * 10);
-    const color = lang.color || t.accentBlue;
-    const icon = LANG_ICONS[lang.name] || fallbackIcon(lang.name);
-
-    const pathD = `M 166 ${yLine} L ${bendX} ${yLine} L ${hubX} ${hubY} L ${rightBendX} ${yLine} L ${W - 16} ${yLine}`;
-
-    const stationRepo = (lang.repoNames && lang.repoNames[0]) || stats.recentRepos[i % Math.max(1, stats.recentRepos.length)] || '';
-    const stationLabel = stationRepo.length > 20 ? `${stationRepo.slice(0, 18)}...` : stationRepo;
-    const stationX = 258 + (i % 2) * 28;
-
-    const dur = 4.6 + (i % 4) * 0.9;
-    const begin = -(i * 1.3);
-    const pillLabel = `${lang.name.toUpperCase().slice(0, 10)} ${lang.pctLabel}`;
-    const pillTextColor = lightBgLangs.has(lang.name) ? '#0f172a' : '#ffffff';
-
-    linesMarkup += `
-      <path d="${pathD}" fill="none" stroke="${esc(color)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.88"/>
-      <rect x="12" y="${yLine - 15}" width="156" height="30" rx="15" fill="${esc(color)}"/>
-      <g transform="translate(21, ${yLine - 8.5}) scale(0.71)">${icon}</g>
-      <text x="44" y="${yLine + 4}" class="mono" font-size="11.6" font-weight="700" fill="${pillTextColor}">${esc(pillLabel)}</text>
-
-      ${
-        stationLabel
-          ? `<circle cx="${stationX}" cy="${yLine}" r="5.5" fill="${t.metroStationFill}" stroke="${esc(color)}" stroke-width="2.6"/>
-             <text x="${stationX}" y="${yLine - 12}" text-anchor="middle" class="mono" font-size="12.8" font-weight="500" fill="${t.textSecondary}">${esc(stationLabel)}</text>`
-          : ''
-      }
-
-      <g opacity="0">
-        <animateMotion dur="${dur}s" begin="${begin}s" repeatCount="indefinite" path="${pathD}" rotate="auto" calcMode="linear"/>
-        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.92;1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
-        <rect x="-9" y="-3.5" width="18" height="7" rx="3.5" fill="${t.metroPulse}" stroke="${esc(color)}" stroke-width="1.5"/>
-      </g>`;
-  });
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Commit Metro for @${esc(stats.login)}">
-  <defs>
-    <clipPath id="metroAvatar-${mode}">
-      <circle cx="${hubX}" cy="${hubY}" r="25"/>
-    </clipPath>
-  </defs>
-  <style>
-    .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
-    .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    .hub-ring { transform-origin: ${hubX}px ${hubY}px; animation: hubSpin 20s linear infinite; }
-    @keyframes hubSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  </style>
-
-  <text x="12" y="28" class="sans" font-size="19.5" font-weight="700" fill="${t.textPrimary}">Every line is a language, every stop a project</text>
-
-  ${linesMarkup}
-
-  <circle class="hub-ring" cx="${hubX}" cy="${hubY}" r="33" fill="none" stroke="${t.accent}" stroke-width="1.6" stroke-dasharray="14 8" stroke-opacity="0.8"/>
-  <circle cx="${hubX}" cy="${hubY}" r="27" fill="#070a12" stroke="${t.accentBlue}" stroke-width="2.2"/>
-  ${
-    avatarDataUri
-      ? `<image href="${avatarDataUri}" x="${hubX - 25}" y="${hubY - 25}" width="50" height="50" clip-path="url(#metroAvatar-${mode})" preserveAspectRatio="xMidYMid slice"/>`
-      : `<text x="${hubX}" y="${hubY + 6}" text-anchor="middle" class="mono" font-size="14" font-weight="800" fill="#ffffff">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
-  }
-  <rect x="${hubX - 68}" y="${hubY + 34}" width="136" height="24" rx="12" fill="${t.cardFill}" fill-opacity="0.92" stroke="${t.cardBorder}" stroke-width="1"/>
-  <text x="${hubX}" y="${hubY + 50}" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" fill="${t.textPrimary}">@${esc(stats.login)}</text>
-
-  <text x="12" y="${H - 16}" class="mono" font-size="13.5" fill="${t.textSecondary}" fill-opacity="0.72">${stats.contributions} contributions · ${stats.repoCount} public repositories · ${stats.languages.length} active languages</text>
-</svg>`;
-}
-
-/**
- * 7. Clickable Pinned Repository Card SVG with full-bleed cover framing.
+ * 6. Clickable Pinned Repository Card SVG with full-bleed cover framing.
  */
 export function generateRepoCardSVG(repo, mode = 'dark') {
   const t = THEMES[mode];
@@ -1280,7 +1193,7 @@ export function generateRepoCardSVG(repo, mode = 'dark') {
 }
 
 /**
- * 8. Custom HUD Contribution Snake (transparent background, HUD blue-cyan palette).
+ * 7. Custom HUD Contribution Snake (transparent background, HUD blue-cyan palette).
  */
 export function generateContributionSnakeSVG(stats, mode = 'dark') {
   const t = THEMES[mode];
@@ -1489,7 +1402,6 @@ async function main() {
 
   await writeDualTheme('living-identity', (m) => generateLivingIdentitySVG(stats, avatarDataUri, m));
   await writeDualTheme('solar-system', (m) => generateSolarSystemSVG(stats, avatarDataUri, m));
-  await writeDualTheme('commit-metro', (m) => generateCommitMetroSVG(stats, avatarDataUri, m));
 
   // Compact HUD diamond marker for natively responsive Markdown headings
   await writeDualTheme('hud-marker', (m) => generateHudMarkerSVG(m));
