@@ -274,7 +274,16 @@ async function fetchGitHubData() {
         avatarUrl(size: 256)
         followers { totalCount }
         contributionsCollection {
-          contributionCalendar { totalContributions }
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                contributionCount
+                contributionLevel
+                date
+              }
+            }
+          }
         }
         repositories(
           first: 100
@@ -314,14 +323,24 @@ async function fetchGitHubData() {
       query($login: String!) {
         user(login: $login) {
           contributionsCollection {
-            contributionCalendar { totalContributions }
+            contributionCalendar {
+              totalContributions
+              weeks {
+                contributionDays {
+                  contributionCount
+                  contributionLevel
+                  date
+                }
+              }
+            }
           }
         }
       }
     `;
     const contribResult = await runGraphQL(contribQuery, { login: USERNAME });
-    const totalContributions =
-      contribResult?.data?.user?.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+    const calendar = contribResult?.data?.user?.contributionsCollection?.contributionCalendar;
+    const totalContributions = calendar?.totalContributions ?? 0;
+    const contributionWeeks = calendar?.weeks ?? [];
 
     const userRest = await fetchRestJSON(`https://api.github.com/users/${encodeURIComponent(USERNAME)}`);
     const reposRest = await fetchRestJSON(
@@ -367,7 +386,7 @@ async function fetchGitHubData() {
       bio: userRest.bio,
       avatarUrl: userRest.avatar_url,
       followers: { totalCount: userRest.followers || 0 },
-      contributionsCollection: { contributionCalendar: { totalContributions } },
+      contributionsCollection: { contributionCalendar: { totalContributions, weeks: contributionWeeks } },
       repositories: { totalCount: nonForkRepos.length, nodes: repoNodes },
     };
   }
@@ -462,6 +481,7 @@ export function computeStats(user, pinnedRepos = [], trafficViews = null) {
     repoCount: user.repositories?.totalCount ?? repos.length,
     totalStars,
     contributions: user.contributionsCollection?.contributionCalendar?.totalContributions ?? 0,
+    contributionWeeks: user.contributionsCollection?.contributionCalendar?.weeks ?? [],
     followers: user.followers?.totalCount ?? 0,
     languages,
     recentRepos,
@@ -632,12 +652,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
       <stop offset="100%" stop-color="${t.divider}" stop-opacity="0"/>
     </linearGradient>
 
-    <linearGradient id="laserGrad-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0"/>
-      <stop offset="50%" stop-color="${t.accent}" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="${t.accent}" stop-opacity="0"/>
-    </linearGradient>
-
     <pattern id="nameDots-${mode}" width="4" height="4" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1.25" fill="${t.nameDotColor}"/>
     </pattern>
@@ -658,30 +672,24 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
   <style>
     .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
     .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
-    .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 26s linear infinite; }
-    .ring-ccw { transform-origin: ${hudCx}px ${hudCy}px; animation: ccw 17s linear infinite; }
-    .ring-outer { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 44s linear infinite; }
-    .radar-sweep { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 8s linear infinite; }
+    .ring-cw { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 30s linear infinite; }
+    .ring-ccw { transform-origin: ${hudCx}px ${hudCy}px; animation: ccw 20s linear infinite; }
+    .ring-outer { transform-origin: ${hudCx}px ${hudCy}px; animation: cw 48s linear infinite; }
     .holo-avatar {
       transform-origin: ${hudCx}px ${hudCy}px;
-      animation: holoAppear 1.1s ease-out forwards, holoBreath 4.2s ease-in-out 1.1s infinite;
+      animation: holoAppear 1s ease-out forwards, holoBreath 5s ease-in-out 1s infinite;
     }
-    .laser-line { animation: laserScan 3.6s ease-in-out infinite; }
     .fade-up { animation: fadeUp 0.85s ease-out both; }
     .eyebrow-glow { animation: eyebrowPulse 3.5s ease-in-out infinite; }
     @keyframes cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
     @keyframes holoAppear {
-      0% { opacity: 0; transform: scale(0.84); }
+      0% { opacity: 0; transform: scale(0.88); }
       100% { opacity: 0.96; transform: scale(1); }
     }
     @keyframes holoBreath {
-      0%, 100% { opacity: 0.82; transform: scale(0.96); }
-      50% { opacity: 1; transform: scale(1.04); }
-    }
-    @keyframes laserScan {
-      0%, 100% { transform: translateY(-92px); opacity: 0.15; }
-      50% { transform: translateY(92px); opacity: 0.85; }
+      0%, 100% { opacity: 0.86; transform: scale(0.975); }
+      50% { opacity: 1; transform: scale(1.03); }
     }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
@@ -717,20 +725,17 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
     )
     .join('')}
 
-  <!-- Right Larger Animated HUD Orbital Avatar -->
+  <!-- Right Larger Animated HUD Orbital Avatar (clean, no radar/laser clutter) -->
   <circle cx="${hudCx}" cy="${hudCy}" r="188" fill="url(#hudAura-${mode})"/>
   <circle class="ring-outer" cx="${hudCx}" cy="${hudCy}" r="170" fill="none" stroke="${t.accent}" stroke-width="0.9" stroke-opacity="0.25" stroke-dasharray="3 13"/>
   <g class="ring-cw">
     <circle cx="${hudCx}" cy="${hudCy}" r="154" fill="none" stroke="${t.accentBlue}" stroke-width="1.25" stroke-opacity="0.44" stroke-dasharray="74 22 14 24 96 28"/>
-    <circle cx="${hudCx}" cy="${hudCy - 154}" r="3" fill="${t.accent}"/>
+    <circle cx="${hudCx}" cy="${hudCy - 154}" r="2.8" fill="${t.accent}"/>
   </g>
   <g class="ring-ccw">
     <circle cx="${hudCx}" cy="${hudCy}" r="136" fill="none" stroke="${t.accentIndigo}" stroke-width="1.5" stroke-opacity="0.6" stroke-dasharray="54 50 24 38"/>
-    <circle cx="${hudCx + 136}" cy="${hudCy}" r="2.6" fill="${t.accentIndigo}"/>
+    <circle cx="${hudCx + 136}" cy="${hudCy}" r="2.4" fill="${t.accentIndigo}"/>
   </g>
-
-  <!-- Active Radar Sweep Arc -->
-  <path class="radar-sweep" d="M ${hudCx} ${hudCy} L ${hudCx} ${hudCy - 118} A 118 118 0 0 1 ${hudCx + 84} ${hudCy - 82} Z" fill="${t.accent}" fill-opacity="${mode === 'dark' ? '0.07' : '0.05'}"/>
 
   <g class="holo-avatar" clip-path="url(#hudAvatarClip-${mode})" style="${t.avatarBlend}">
     ${t.avatarBackdrop ? `<circle cx="${hudCx}" cy="${hudCy}" r="106" fill="#0f172a" fill-opacity="0.92"/>` : ''}
@@ -739,11 +744,6 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
         ? `<image href="${avatarDataUri}" x="${hudCx - 106}" y="${hudCy - 106}" width="212" height="212" preserveAspectRatio="xMidYMid slice" mask="url(#holoAvatarMask-${mode})" opacity="0.98"/>`
         : `<text x="${hudCx}" y="${hudCy + 14}" text-anchor="middle" class="mono" font-size="44" font-weight="800" fill="${t.accent}">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
     }
-  </g>
-
-  <!-- Crisp holographic laser line inside avatar circle -->
-  <g clip-path="url(#hudAvatarClip-${mode})">
-    <rect class="laser-line" x="${hudCx - 106}" y="${hudCy - 1}" width="212" height="2" fill="url(#laserGrad-${mode})"/>
   </g>
 
   <!-- Divider and Real Metrics -->
@@ -1113,6 +1113,198 @@ export function generateRepoCardSVG(repo, mode = 'dark') {
 </svg>`;
 }
 
+/**
+ * 8. Custom HUD Contribution Snake (transparent background, HUD blue-cyan palette).
+ */
+export function generateContributionSnakeSVG(stats, mode = 'dark') {
+  const t = THEMES[mode];
+  const cols = stats.contributionWeeks?.length || 53;
+  const rows = 7;
+  const pitch = 16;
+  const size = 12;
+  const padX = 18;
+  const padY = 12;
+  const gridW = cols * pitch - (pitch - size);
+  const W = padX * 2 + gridW;
+  const H = padY + rows * pitch + 24;
+
+  const emptyColor = mode === 'dark' ? '#161b22' : '#ebedf0';
+  const levelMap =
+    mode === 'dark'
+      ? {
+          NONE: emptyColor,
+          FIRST_QUARTILE: '#0c2d6b',
+          SECOND_QUARTILE: '#1d4ed8',
+          THIRD_QUARTILE: '#3b82f6',
+          FOURTH_QUARTILE: '#38bdf8',
+        }
+      : {
+          NONE: emptyColor,
+          FIRST_QUARTILE: '#dbeafe',
+          SECOND_QUARTILE: '#93c5fd',
+          THIRD_QUARTILE: '#3b82f6',
+          FOURTH_QUARTILE: '#0284c7',
+        };
+
+  // Build grid matrix
+  const grid = Array.from({ length: cols }, (_, c) => {
+    const week = stats.contributionWeeks?.[c];
+    return Array.from({ length: rows }, (__, r) => {
+      const day = week?.contributionDays?.[r];
+      const level = day?.contributionLevel || 'NONE';
+      const count = day?.contributionCount || 0;
+      return {
+        c,
+        r,
+        count,
+        level,
+        color: levelMap[level] || emptyColor,
+      };
+    });
+  });
+
+  // Collect active cells & build a greedy nearest-neighbor tour
+  const active = [];
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      if (grid[c][r].count > 0 || grid[c][r].level !== 'NONE') {
+        active.push({ c, r });
+      }
+    }
+  }
+
+  const waypoints = [{ c: 0, r: 3 }];
+  const remaining = [...active];
+  let cur = waypoints[0];
+  while (remaining.length > 0) {
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < remaining.length; i++) {
+      const d = Math.abs(remaining[i].c - cur.c) + Math.abs(remaining[i].r - cur.r);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    cur = remaining.splice(bestIdx, 1)[0];
+    waypoints.push(cur);
+  }
+  waypoints.push({ c: cols - 1, r: 3 });
+
+  // Convert waypoints into orthogonal Manhattan segments and compute cumulative distances
+  const pts = [waypoints[0]];
+  for (let i = 1; i < waypoints.length; i++) {
+    const prev = pts[pts.length - 1];
+    const next = waypoints[i];
+    if (prev.c !== next.c && prev.r !== next.r) {
+      pts.push({ c: next.c, r: prev.r });
+    }
+    if (prev.c !== next.c || prev.r !== next.r) {
+      pts.push(next);
+    }
+  }
+
+  const segLens = [0];
+  let totalDist = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.abs(pts[i].c - pts[i - 1].c) + Math.abs(pts[i].r - pts[i - 1].r);
+    totalDist += d;
+    segLens.push(totalDist);
+  }
+  if (totalDist === 0) totalDist = 1;
+
+  // Map each active cell to the earliest fraction along the path when the snake visits it
+  const visitFrac = new Map();
+  for (let i = 0; i < pts.length; i++) {
+    if (i === 0) continue;
+    const a = pts[i - 1];
+    const b = pts[i];
+    const steps = Math.abs(b.c - a.c) + Math.abs(b.r - a.r);
+    const dc = Math.sign(b.c - a.c);
+    const dr = Math.sign(b.r - a.r);
+    for (let s = 0; s <= steps; s++) {
+      const cc = a.c + dc * s;
+      const rr = a.r + dr * s;
+      const key = `${cc},${rr}`;
+      if (!visitFrac.has(key)) {
+        const distAt = segLens[i - 1] + s;
+        visitFrac.set(key, distAt / totalDist);
+      }
+    }
+  }
+
+  const dur = Math.max(14, Math.min(26, Math.round(totalDist * 0.11)));
+  const cellCenter = (p) => ({
+    x: (padX + p.c * pitch + size / 2).toFixed(1),
+    y: (padY + p.r * pitch + size / 2).toFixed(1),
+  });
+  const pathD = pts
+    .map((p, idx) => {
+      const { x, y } = cellCenter(p);
+      return `${idx === 0 ? 'M' : 'L'} ${x} ${y}`;
+    })
+    .join(' ');
+
+  // Render cells (active cells get eaten smoothly when snake arrives)
+  let cellsMarkup = '';
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      const cell = grid[c][r];
+      const x = padX + c * pitch;
+      const y = padY + r * pitch;
+      const f = visitFrac.get(`${c},${r}`);
+      if ((cell.count > 0 || cell.level !== 'NONE') && typeof f === 'number') {
+        const f1 = Math.max(0.002, Math.min(0.94, f * 0.94)).toFixed(4);
+        const f2 = Math.min(0.955, parseFloat(f1) + 0.008).toFixed(4);
+        cellsMarkup += `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2.6" fill="${cell.color}">
+          <animate attributeName="fill" values="${cell.color};${cell.color};${emptyColor};${emptyColor};${cell.color}" keyTimes="0;${f1};${f2};0.975;1" dur="${dur}s" repeatCount="indefinite"/>
+        </rect>`;
+      } else {
+        cellsMarkup += `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2.6" fill="${emptyColor}"/>`;
+      }
+    }
+  }
+
+  // Render 6 tapering snake segments synced to the path
+  const segColors =
+    mode === 'dark'
+      ? ['#38bdf8', '#38bdf8', '#3b82f6', '#3b82f6', '#6366f1', '#818cf8']
+      : ['#0284c7', '#0284c7', '#2563eb', '#2563eb', '#4f46e5', '#6366f1'];
+  const segSizes = [12, 11, 10, 9, 8, 6.5];
+  const stepTime = dur / totalDist;
+
+  let snakeMarkup = '';
+  for (let s = segSizes.length - 1; s >= 0; s--) {
+    const sz = segSizes[s];
+    const half = (sz / 2).toFixed(2);
+    const delay = (s * stepTime * 0.9).toFixed(3);
+    snakeMarkup += `<rect x="-${half}" y="-${half}" width="${sz}" height="${sz}" rx="${(sz * 0.34).toFixed(1)}" fill="${segColors[s]}" opacity="0">
+      <animateMotion path="${pathD}" keyPoints="0;1;1" keyTimes="0;0.94;1" dur="${dur}s" begin="${delay}s" repeatCount="indefinite" calcMode="linear"/>
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.015;0.93;0.945;1" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>
+    </rect>`;
+  }
+
+  const barY = padY + rows * pitch + 10;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Contribution Snake for @${esc(stats.login)}">
+  <defs>
+    <linearGradient id="snakeBar-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${t.accentBlue}"/>
+      <stop offset="100%" stop-color="${t.accent}"/>
+    </linearGradient>
+  </defs>
+
+  ${cellsMarkup}
+  ${snakeMarkup}
+
+  <!-- Minimalist HUD progress bar -->
+  <rect x="${padX}" y="${barY}" width="${gridW}" height="3" rx="1.5" fill="${emptyColor}"/>
+  <rect x="${padX}" y="${barY}" width="0" height="3" rx="1.5" fill="url(#snakeBar-${mode})">
+    <animate attributeName="width" values="0;${gridW};${gridW};0" keyTimes="0;0.94;0.975;1" dur="${dur}s" repeatCount="indefinite"/>
+  </rect>
+</svg>`;
+}
+
 async function writeDualTheme(baseName, generatorFn) {
   await fs.writeFile(path.join(OUT_DIR, `${baseName}-dark.svg`), generatorFn('dark'), 'utf8');
   await fs.writeFile(path.join(OUT_DIR, `${baseName}-light.svg`), generatorFn('light'), 'utf8');
@@ -1151,18 +1343,15 @@ async function main() {
     await writeDualTheme(`icon-${kind}`, (m) => generateFocusIconSVG(kind, m));
   }
 
-  // Custom matching SVG buttons & telemetry pill
+  // Custom matching SVG buttons (no redundant repo counter pill)
   await writeDualTheme('btn-email', (m) => generateActionPillSVG('EMAIL', 'mail', THEMES[m].accent, m));
   await writeDualTheme('btn-linkedin', (m) => generateActionPillSVG('LINKEDIN', 'linkedin', THEMES[m].accentBlue, m));
   await writeDualTheme('btn-all-repos', (m) =>
     generateActionPillSVG(`VIEW ALL PUBLIC REPOSITORIES (${stats.repoCount}) →`, 'repos', THEMES[m].accent, m)
   );
-  const telemetryLabel = stats.trafficViews
-    ? `14D VIEWS · ${stats.trafficViews.count}`
-    : `ACTIVE REPOS · ${stats.repoCount}`;
-  await writeDualTheme('badge-telemetry', (m) =>
-    generateActionPillSVG(telemetryLabel, 'pulse', THEMES[m].accentIndigo, m)
-  );
+
+  // Custom HUD contribution snake matching our palette
+  await writeDualTheme('contribution-snake', (m) => generateContributionSnakeSVG(stats, m));
 
   // Clickable pinned project cards
   const cardRepos = [...stats.pinnedRepos];

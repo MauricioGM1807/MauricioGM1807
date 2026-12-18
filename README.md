@@ -7,25 +7,7 @@
 </div>
 
 <div align="center">
-  <a href="mailto:mgomezmarquez1807@gmail.com">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-light.svg" />
-      <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" height="34" alt="Email" />
-    </picture>
-  </a>&nbsp;
-  <a href="https://linkedin.com/in/mgomezm" target="_blank">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-light.svg" />
-      <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" height="34" alt="LinkedIn" />
-    </picture>
-  </a>&nbsp;
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/badge-telemetry-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/badge-telemetry-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/badge-telemetry-dark.svg" height="34" alt="Profile Telemetry" />
-  </picture>
+  <a href="mailto:mgomezmarquez1807@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" height="34" alt="Email" /></picture></a>&nbsp;&nbsp;<a href="https://linkedin.com/in/mgomezm" target="_blank"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" height="34" alt="LinkedIn" /></picture></a>&nbsp;&nbsp;<img src="https://komarev.com/ghpvc/?username=MauricioGM1807&label=VIEWS&color=1d4ed8&style=for-the-badge" height="32" alt="Profile Views" />
 </div>
 
 <br />
@@ -112,32 +94,13 @@
 </div>
 
 <div align="center">
-  <a href="https://github.com/RoboTec-ITCH/LineFollower-General-Lee-Version-2">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-light.svg" />
-      <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" width="49%" alt="LineFollower-General-Lee-Version-2" />
-    </picture>
-  </a>
-  <a href="https://github.com/MauricioGM1807/AstraMemory">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-light.svg" />
-      <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" width="49%" alt="AstraMemory" />
-    </picture>
-  </a>
+  <a href="https://github.com/RoboTec-ITCH/LineFollower-General-Lee-Version-2"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" width="49%" alt="LineFollower-General-Lee-Version-2" /></picture></a>&nbsp;<a href="https://github.com/MauricioGM1807/AstraMemory"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" width="49%" alt="AstraMemory" /></picture></a>
 </div>
 
 <br />
 
 <div align="center">
-  <a href="https://github.com/MauricioGM1807?tab=repositories">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-dark.svg" />
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-light.svg" />
-      <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-dark.svg" height="34" alt="View all public repositories" />
-    </picture>
-  </a>
+  <a href="https://github.com/MauricioGM1807?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-all-repos-dark.svg" height="34" alt="View all public repositories" /></picture></a>
 </div>
 
 <br />
@@ -170,9 +133,9 @@
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/github-contribution-grid-snake-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/github-contribution-grid-snake.svg" />
-    <img alt="github-snake" src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/github-contribution-grid-snake.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/contribution-snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/contribution-snake-light.svg" />
+    <img alt="Contribution Snake" src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/contribution-snake-dark.svg" />
   </picture>
 </div>
 
