@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/living-identity-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/living-identity-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/living-identity-dark.svg" width="100%" alt="Mauricio Gómez - Living Identity" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/living-identity-dark.svg" width="840" alt="Mauricio Gómez - Living Identity" />
   </picture>
 </div>
 
@@ -63,7 +63,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/solar-system-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/solar-system-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/solar-system-dark.svg" width="100%" alt="Mauricio Gómez - Language Solar System" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/solar-system-dark.svg" width="820" alt="Mauricio Gómez - Language Solar System" />
   </picture>
 </div>
 
@@ -82,7 +82,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/commit-metro-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/commit-metro-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/commit-metro-dark.svg" width="100%" alt="Mauricio Gómez - Commit Metro" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/commit-metro-dark.svg" width="760" alt="Mauricio Gómez - Commit Metro" />
   </picture>
 </div>
 
