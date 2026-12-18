@@ -10,10 +10,6 @@
   <a href="mailto:mgomezmarquez1807@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" height="34" alt="Email" /></picture></a>&nbsp;&nbsp;<a href="https://linkedin.com/in/mgomezm" target="_blank"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" height="34" alt="LinkedIn" /></picture></a>
 </div>
 
-<p align="center">
-  <img src="https://hits.sh/github.com/MauricioGM1807.svg?style=flat&label=profile%20views&color=0284c7&labelColor=0f172a&extraCount=5" alt="Profile Views" />
-</p>
-
 <br />
 
 <div align="center">
@@ -98,7 +94,7 @@
 </div>
 
 <div align="center">
-  <a href="https://github.com/RoboTec-ITCH/LineFollower-General-Lee-Version-2"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" width="49%" alt="LineFollower-General-Lee-Version-2" /></picture></a>&nbsp;<a href="https://github.com/MauricioGM1807/AstraMemory"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" width="49%" alt="AstraMemory" /></picture></a>
+  <a href="https://github.com/RoboTec-ITCH/LineFollower-General-Lee-Version-2"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" width="420" alt="LineFollower-General-Lee-Version-2" /></picture></a>&nbsp;<a href="https://github.com/MauricioGM1807/AstraMemory"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" width="420" alt="AstraMemory" /></picture></a>
 </div>
 
 <br />
@@ -143,8 +139,24 @@
   </picture>
 </div>
 
----
+<br />
 
 <div align="center">
-  <sub>Open to engineering &amp; full-stack opportunities · <a href="mailto:mgomezmarquez1807@gmail.com">Email</a> · <a href="https://linkedin.com/in/mgomezm">LinkedIn</a></sub>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-contact-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-contact-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-contact-dark.svg" width="100%" alt="Contact" />
+  </picture>
 </div>
+
+<p align="center">
+  Open to <strong>embedded systems</strong>, <strong>robotics</strong>, and <strong>full-stack engineering</strong> roles or technical collaborations.
+</p>
+
+<div align="center">
+  <a href="mailto:mgomezmarquez1807@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-email-dark.svg" height="34" alt="Email" /></picture></a>&nbsp;&nbsp;<a href="https://linkedin.com/in/mgomezm" target="_blank"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/btn-linkedin-dark.svg" height="34" alt="LinkedIn" /></picture></a>
+</div>
+
+<p align="center">
+  <sub>Direct: <a href="mailto:mgomezmarquez1807@gmail.com">mgomezmarquez1807@gmail.com</a></sub>
+</p>

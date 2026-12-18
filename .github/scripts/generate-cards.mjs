@@ -533,14 +533,14 @@ function wrapText(text, maxChars, maxLines = 2) {
  */
 export function generateSectionHeaderSVG(title, mode = 'dark') {
   const t = THEMES[mode];
-  const W = 900;
-  const H = 42;
+  const W = 720;
+  const H = 40;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="${esc(title)}">
   <defs>
     <linearGradient id="rule-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.68"/>
-      <stop offset="48%" stop-color="${t.divider}" stop-opacity="0.45"/>
+      <stop offset="52%" stop-color="${t.divider}" stop-opacity="0.45"/>
       <stop offset="100%" stop-color="${t.divider}" stop-opacity="0"/>
     </linearGradient>
   </defs>
@@ -551,9 +551,9 @@ export function generateSectionHeaderSVG(title, mode = 'dark') {
     @keyframes dotPulse { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
     @keyframes titleSlide { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
   </style>
-  <polygon class="dot-pulse" style="transform-origin: 10px 20px;" points="10,14.5 15.5,20 10,25.5 4.5,20" fill="${t.accent}"/>
-  <text x="26" y="25" class="mono title-in" font-size="14.5" font-weight="700" fill="${t.textSecondary}" letter-spacing="2.8">${esc(title.toUpperCase())}</text>
-  <line x1="4" y1="37" x2="${W - 4}" y2="37" stroke="url(#rule-${mode})" stroke-width="1"/>
+  <polygon class="dot-pulse" style="transform-origin: 10px 19px;" points="10,13.5 15.5,19 10,24.5 4.5,19" fill="${t.accent}"/>
+  <text x="26" y="24.5" class="mono title-in" font-size="15.5" font-weight="700" fill="${t.textSecondary}" letter-spacing="2.4">${esc(title.toUpperCase())}</text>
+  <line x1="4" y1="36" x2="${W - 4}" y2="36" stroke="url(#rule-${mode})" stroke-width="1"/>
 </svg>`;
 }
 
@@ -854,7 +854,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
         <circle r="${radius}" fill="url(#${gradId})"/>
         <g transform="translate(${iconOffset.toFixed(2)}, ${iconOffset.toFixed(2)}) scale(${iconScale.toFixed(3)})">${icon}</g>
         ${moons}
-        <text y="${radius + 18}" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="${t.textPrimary}">${esc(lang.name)} ${esc(lang.pctLabel)}</text>
+        <text y="${radius + 19}" text-anchor="middle" class="mono" font-size="14" font-weight="600" fill="${t.textPrimary}">${esc(lang.name)} ${esc(lang.pctLabel)}</text>
       </g>`;
   });
 
@@ -888,7 +888,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
         <line x1="${cfg.tailDx}" y1="${cfg.tailDy}" x2="0" y2="0" stroke="url(#cometTail-${mode})" stroke-width="2.2" stroke-linecap="round"/>
         <circle cx="0" cy="0" r="3.4" fill="${t.cometColor}"/>
         <circle cx="0" cy="0" r="7" fill="${t.cometColor}" fill-opacity="0.18"/>
-        <text x="11" y="4.5" class="mono" font-size="12.5" font-weight="500" fill="${t.textSecondary}">${esc(label)}</text>
+        <text x="11" y="4.5" class="mono" font-size="13.5" font-weight="500" fill="${t.textSecondary}">${esc(label)}</text>
       </g>`;
   });
 
@@ -955,30 +955,30 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
  */
 export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
-  const W = 900;
-  const H = 320;
-  const hubX = 480;
-  const hubY = 176;
+  const W = 860;
+  const H = 292;
+  const hubX = 468;
+  const hubY = 152;
 
   const metroLangs = stats.languages.slice(0, 4);
-  const yStart = 96;
-  const yStep = metroLangs.length > 1 ? 52 : 0;
+  const yStart = 76;
+  const yStep = metroLangs.length > 1 ? 50 : 0;
 
   let linesMarkup = '';
   const lightBgLangs = new Set(['JavaScript', 'Shell', 'MDX']);
 
   metroLangs.forEach((lang, i) => {
     const yLine = yStart + i * yStep;
-    const bendX = 340 + (metroLangs.length - 1 - i) * 14;
-    const rightBendX = 605 - (metroLangs.length - 1 - i) * 14;
+    const bendX = 338 + (metroLangs.length - 1 - i) * 14;
+    const rightBendX = 592 - (metroLangs.length - 1 - i) * 14;
     const color = lang.color || t.accentBlue;
     const icon = LANG_ICONS[lang.name] || fallbackIcon(lang.name);
 
-    const pathD = `M 148 ${yLine} L ${bendX} ${yLine} L ${hubX} ${hubY} L ${rightBendX} ${yLine} L 872 ${yLine}`;
+    const pathD = `M 150 ${yLine} L ${bendX} ${yLine} L ${hubX} ${hubY} L ${rightBendX} ${yLine} L 836 ${yLine}`;
 
     const stationRepo = (lang.repoNames && lang.repoNames[0]) || stats.recentRepos[i] || '';
     const stationLabel = stationRepo.length > 20 ? `${stationRepo.slice(0, 18)}...` : stationRepo;
-    const stationX = 248 + (i % 2) * 32;
+    const stationX = 246 + (i % 2) * 32;
 
     const dur = 5.4 + i * 1.1;
     const begin = -(i * 1.6);
@@ -987,14 +987,14 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
 
     linesMarkup += `
       <path d="${pathD}" fill="none" stroke="${esc(color)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.88"/>
-      <rect x="20" y="${yLine - 13}" width="132" height="26" rx="13" fill="${esc(color)}"/>
-      <g transform="translate(27, ${yLine - 8}) scale(0.66)">${icon}</g>
-      <text x="48" y="${yLine + 4}" class="mono" font-size="10.2" font-weight="700" fill="${pillTextColor}">${esc(pillLabel)}</text>
+      <rect x="16" y="${yLine - 14}" width="138" height="28" rx="14" fill="${esc(color)}"/>
+      <g transform="translate(24, ${yLine - 8}) scale(0.68)">${icon}</g>
+      <text x="46" y="${yLine + 4}" class="mono" font-size="11" font-weight="700" fill="${pillTextColor}">${esc(pillLabel)}</text>
 
       ${
         stationLabel
           ? `<circle cx="${stationX}" cy="${yLine}" r="5.5" fill="${t.metroStationFill}" stroke="${esc(color)}" stroke-width="2.6"/>
-             <text x="${stationX}" y="${yLine - 12}" text-anchor="middle" class="mono" font-size="10.5" fill="${t.textSecondary}">${esc(stationLabel)}</text>`
+             <text x="${stationX}" y="${yLine - 12}" text-anchor="middle" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(stationLabel)}</text>`
           : ''
       }
 
@@ -1019,8 +1019,7 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
     @keyframes hubSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   </style>
 
-  <text x="20" y="30" class="mono" font-size="11" fill="${t.accent}" letter-spacing="2.2">COMMIT METRO</text>
-  <text x="20" y="54" class="sans" font-size="19" font-weight="700" fill="${t.textPrimary}">Every line is a language, every stop a project</text>
+  <text x="16" y="28" class="sans" font-size="18.5" font-weight="700" fill="${t.textPrimary}">Every line is a language, every stop a project</text>
 
   ${linesMarkup}
 
@@ -1031,10 +1030,10 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
       ? `<image href="${avatarDataUri}" x="${hubX - 25}" y="${hubY - 25}" width="50" height="50" clip-path="url(#metroAvatar-${mode})" preserveAspectRatio="xMidYMid slice"/>`
       : `<text x="${hubX}" y="${hubY + 6}" text-anchor="middle" class="mono" font-size="14" font-weight="800" fill="#ffffff">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
   }
-  <rect x="${hubX - 64}" y="${hubY + 34}" width="128" height="22" rx="11" fill="${t.cardFill}" fill-opacity="0.92" stroke="${t.cardBorder}" stroke-width="1"/>
-  <text x="${hubX}" y="${hubY + 49}" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="${t.textPrimary}">@${esc(stats.login)}</text>
+  <rect x="${hubX - 66}" y="${hubY + 34}" width="132" height="22" rx="11" fill="${t.cardFill}" fill-opacity="0.92" stroke="${t.cardBorder}" stroke-width="1"/>
+  <text x="${hubX}" y="${hubY + 49}" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="${t.textPrimary}">@${esc(stats.login)}</text>
 
-  <text x="20" y="${H - 12}" class="mono" font-size="11" fill="${t.textMuted}">${stats.contributions} contributions · ${stats.repoCount} public repositories · ${stats.languages.length} active languages</text>
+  <text x="16" y="${H - 10}" class="mono" font-size="12" fill="${t.textMuted}">${stats.contributions} contributions · ${stats.repoCount} public repositories · ${stats.languages.length} active languages</text>
 </svg>`;
 }
 
@@ -1352,6 +1351,7 @@ async function main() {
     ['section-projects', 'Pinned Projects'],
     ['section-stack', 'Stack by Domain'],
     ['section-activity', 'Contribution Activity'],
+    ['section-contact', 'Contact'],
   ];
   for (const [slug, title] of sections) {
     await writeDualTheme(slug, (m) => generateSectionHeaderSVG(title, m));
