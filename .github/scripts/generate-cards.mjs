@@ -2,9 +2,19 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const USERNAME = process.env.GITHUB_USER;
+const USERNAME = process.env.GITHUB_USER || process.env.GITHUB_REPOSITORY_OWNER || '';
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const OUT_DIR = path.resolve('dist');
+const USER_AGENT = `${USERNAME || 'github'}-profile-svg-generator`;
+
+function hashString(str = '') {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
 
 const esc = (str = '') =>
   String(str)
@@ -42,6 +52,14 @@ const GITHUB_LANG_COLORS = {
   Assembly: '#6E4C13',
   Astro: '#ff5a03',
   MDX: '#fcb32c',
+  Lua: '#000080',
+  Elixir: '#6e4a7e',
+  Scala: '#c22d40',
+  R: '#198CE7',
+  Solidity: '#AA6746',
+  HCL: '#844FBA',
+  Zig: '#ec915c',
+  PowerShell: '#012456',
 };
 
 const LANG_ICONS = {
@@ -150,7 +168,7 @@ async function runGraphQL(query, variables) {
     headers: {
       Authorization: `Bearer ${TOKEN}`,
       'Content-Type': 'application/json',
-      'User-Agent': 'MauricioGM1807-profile-svg-generator',
+      'User-Agent': USER_AGENT,
     },
     body: JSON.stringify({ query, variables }),
   });
@@ -164,7 +182,7 @@ async function runGraphQL(query, variables) {
 async function fetchRestJSON(url) {
   const headers = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'MauricioGM1807-profile-svg-generator',
+    'User-Agent': USER_AGENT,
   };
   if (TOKEN) {
     const authRes = await fetch(url, {
@@ -186,7 +204,7 @@ async function fetchImageBase64(url) {
   if (!url) return '';
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'MauricioGM1807-profile-svg-generator' },
+      headers: { 'User-Agent': USER_AGENT },
     });
     if (!res.ok) return '';
     const contentType = res.headers.get('content-type') || 'image/png';
@@ -200,7 +218,7 @@ async function fetchImageBase64(url) {
 async function fetchPinnedRepoPaths(login) {
   try {
     const res = await fetch(`https://github.com/${encodeURIComponent(login)}`, {
-      headers: { 'User-Agent': 'MauricioGM1807-profile-svg-generator' },
+      headers: { 'User-Agent': USER_AGENT },
     });
     if (!res.ok) return [];
     const html = await res.text();
@@ -222,7 +240,7 @@ async function fetchPinnedRepoPaths(login) {
 async function fetchRepoCustomCover(fullName) {
   try {
     const res = await fetch(`https://github.com/${fullName}`, {
-      headers: { 'User-Agent': 'MauricioGM1807-profile-svg-generator' },
+      headers: { 'User-Agent': USER_AGENT },
     });
     if (!res.ok) return '';
     const html = await res.text();
@@ -249,7 +267,7 @@ async function fetchProfileTrafficViews(login) {
         headers: {
           Accept: 'application/vnd.github+json',
           Authorization: `Bearer ${TOKEN}`,
-          'User-Agent': 'MauricioGM1807-profile-svg-generator',
+          'User-Agent': USER_AGENT,
         },
       }
     );
@@ -282,6 +300,22 @@ async function fetchGitHubData() {
                 contributionLevel
                 date
               }
+            }
+          }
+        }
+        pinnedItems(first: 6, types: REPOSITORY) {
+          nodes {
+            ... on Repository {
+              name
+              nameWithOwner
+              url
+              description
+              stargazerCount
+              forkCount
+              pushedAt
+              usesCustomOpenGraphImage
+              openGraphImageUrl
+              primaryLanguage { name color }
             }
           }
         }
@@ -391,36 +425,51 @@ async function fetchGitHubData() {
     };
   }
 
-  const pinnedPaths = await fetchPinnedRepoPaths(user.login);
-  const ownedByPath = new Map(
-    (user.repositories?.nodes || []).map((r) => [(r.nameWithOwner || `${user.login}/${r.name}`).toLowerCase(), r])
-  );
+  let pinnedRepos = [];
+  const gqlPinned = user.pinnedItems?.nodes?.filter((n) => n && n.name) || [];
+  if (gqlPinned.length > 0) {
+    pinnedRepos = await Promise.all(
+      gqlPinned.slice(0, 6).map(async (repoObj) => {
+        let coverDataUri = '';
+        if (repoObj.usesCustomOpenGraphImage && repoObj.openGraphImageUrl) {
+          coverDataUri = await fetchImageBase64(repoObj.openGraphImageUrl);
+        } else {
+          coverDataUri = await fetchRepoCustomCover(repoObj.nameWithOwner || `${user.login}/${repoObj.name}`);
+        }
+        return { ...repoObj, coverDataUri };
+      })
+    );
+  } else {
+    const pinnedPaths = await fetchPinnedRepoPaths(user.login);
+    const ownedByPath = new Map(
+      (user.repositories?.nodes || []).map((r) => [(r.nameWithOwner || `${user.login}/${r.name}`).toLowerCase(), r])
+    );
 
-  const pinnedRepos = [];
-  for (const fullName of pinnedPaths.slice(0, 4)) {
-    let repoObj = ownedByPath.get(fullName.toLowerCase());
-    if (!repoObj) {
-      try {
-        const r = await fetchRestJSON(`https://api.github.com/repos/${fullName}`);
-        repoObj = {
-          name: r.name,
-          nameWithOwner: r.full_name,
-          url: r.html_url,
-          description: r.description || '',
-          stargazerCount: r.stargazers_count || 0,
-          forkCount: r.forks_count || 0,
-          pushedAt: r.pushed_at,
-          primaryLanguage: r.language
-            ? { name: r.language, color: GITHUB_LANG_COLORS[r.language] || '#64748b' }
-            : null,
-          languages: { edges: [] },
-        };
-      } catch {
-        continue;
+    for (const fullName of pinnedPaths.slice(0, 6)) {
+      let repoObj = ownedByPath.get(fullName.toLowerCase());
+      if (!repoObj) {
+        try {
+          const r = await fetchRestJSON(`https://api.github.com/repos/${fullName}`);
+          repoObj = {
+            name: r.name,
+            nameWithOwner: r.full_name,
+            url: r.html_url,
+            description: r.description || '',
+            stargazerCount: r.stargazers_count || 0,
+            forkCount: r.forks_count || 0,
+            pushedAt: r.pushed_at,
+            primaryLanguage: r.language
+              ? { name: r.language, color: GITHUB_LANG_COLORS[r.language] || '#64748b' }
+              : null,
+            languages: { edges: [] },
+          };
+        } catch {
+          continue;
+        }
       }
+      const coverDataUri = await fetchRepoCustomCover(repoObj.nameWithOwner || fullName);
+      pinnedRepos.push({ ...repoObj, coverDataUri });
     }
-    const coverDataUri = await fetchRepoCustomCover(repoObj.nameWithOwner || fullName);
-    pinnedRepos.push({ ...repoObj, coverDataUri });
   }
 
   const trafficViews = await fetchProfileTrafficViews(user.login);
@@ -473,6 +522,12 @@ export function computeStats(user, pinnedRepos = [], trafficViews = null) {
   const ownerLogin = (user.login || USERNAME || '').toLowerCase();
   const projectRepos = repos.filter((r) => (r.name || '').toLowerCase() !== ownerLogin);
   const recentRepos = (projectRepos.length > 0 ? projectRepos : repos).slice(0, 3).map((r) => r.name);
+
+  // Prefer non-profile project repo names for metro stops when available
+  for (const lang of langMap.values()) {
+    const nonProfile = lang.repoNames.filter((n) => n.toLowerCase() !== ownerLogin);
+    if (nonProfile.length > 0) lang.repoNames = nonProfile;
+  }
 
   return {
     name: user.name || user.login,
@@ -771,7 +826,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   const H = 530;
   const cx = 410;
   const cy = 264;
-  const rand = mulberry32(1807);
+  const rand = mulberry32(hashString(stats.login || 'github'));
 
   let stars = '';
   for (let i = 0; i < 110; i++) {
@@ -1024,7 +1079,11 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
       : `<text x="${cx}" y="${cy + 7}" text-anchor="middle" class="mono" font-size="20" font-weight="800" fill="${t.sunRim}">${esc(stats.login.slice(0, 3).toUpperCase())}</text>`
   }
 
-  ${planets}
+  ${
+    stats.languages.length > 0
+      ? planets
+      : `<text x="${cx}" y="${cy + 78}" text-anchor="middle" class="mono" font-size="13" fill="${t.textMuted}">No public language data yet</text>`
+  }
   ${comets}
 
   <text x="${W - 16}" y="${H - 16}" text-anchor="end" class="mono" font-size="13.5" fill="${t.textSecondary}" fill-opacity="0.72">planets = languages · moons = repos · comets = recent pushes</text>
@@ -1043,7 +1102,7 @@ export function generateCommitMetroSVG(stats, avatarDataUri, mode = 'dark') {
   const H = Math.max(268, yStart + Math.max(0, count - 1) * yStep + 94);
   const W = 760;
   const hubX = 472;
-  const hubY = Math.round(yStart + ((Math.max(1, count) - 1) * yStep) / 2);
+  const hubY = count > 0 ? Math.round(yStart + ((count - 1) * yStep) / 2) : 138;
 
   let linesMarkup = '';
   const lightBgLangs = new Set(['JavaScript', 'Shell', 'MDX']);
@@ -1192,19 +1251,27 @@ export function generateRepoCardSVG(repo, mode = 'dark') {
       )
       .join('')}
 
-    <!-- Footer Stats -->
+    <!-- Footer Stats (dynamic horizontal spacing for long language names or star counts) -->
     <line x1="20" y1="216" x2="${W - 20}" y2="216" stroke="${t.divider}" stroke-opacity="0.45" stroke-width="1"/>
-    <circle cx="25" cy="235" r="4.5" fill="${esc(langColor)}"/>
-    <text x="36" y="239" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(langName)}</text>
+    ${(() => {
+      const langDisplay = langName.length > 18 ? `${langName.slice(0, 16)}...` : langName;
+      const starCount = repo.stargazerCount || 0;
+      const forkCount = repo.forkCount || 0;
+      const starX = Math.max(132, Math.min(220, 48 + Math.round(langDisplay.length * 7.2) + 18));
+      const starTextX = starX + 11;
+      const forkX = starTextX + String(starCount).length * 7.2 + 24;
+      return `<circle cx="25" cy="235" r="4.5" fill="${esc(langColor)}"/>
+    <text x="36" y="239" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(langDisplay)}</text>
 
-    <path d="M 142 229 l 2 4 4.4.6 -3.2 3.1 .8 4.4 -4-2.1 -4 2.1 .8-4.4 -3.2-3.1 4.4-.6 z" fill="${t.textMuted}"/>
-    <text x="153" y="239" class="mono" font-size="11.5" fill="${t.textMuted}">${repo.stargazerCount || 0}</text>
+    <path d="M ${starX} 229 l 2 4 4.4.6 -3.2 3.1 .8 4.4 -4-2.1 -4 2.1 .8-4.4 -3.2-3.1 4.4-.6 z" fill="${t.textMuted}"/>
+    <text x="${starTextX}" y="239" class="mono" font-size="11.5" fill="${t.textMuted}">${starCount}</text>
 
-    <circle cx="192" cy="231" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
-    <circle cx="198" cy="231" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
-    <circle cx="195" cy="240" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
-    <path d="M192 233 v2 h6 v-2 M195 235 v3" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
-    <text x="205" y="239" class="mono" font-size="11.5" fill="${t.textMuted}">${repo.forkCount || 0}</text>
+    <circle cx="${forkX}" cy="231" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <circle cx="${forkX + 6}" cy="231" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <circle cx="${forkX + 3}" cy="240" r="1.8" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <path d="M${forkX} 233 v2 h6 v-2 M${forkX + 3} 235 v3" fill="none" stroke="${t.textMuted}" stroke-width="1.3"/>
+    <text x="${forkX + 13}" y="239" class="mono" font-size="11.5" fill="${t.textMuted}">${forkCount}</text>`;
+    })()}
 
     <text x="${W - 20}" y="239" text-anchor="end" class="mono" font-size="11" fill="${t.accent}">VIEW REPO →</text>
   </g>
@@ -1450,7 +1517,7 @@ async function main() {
       cardRepos.push({ ...r, coverDataUri: '' });
     }
   }
-  for (let i = 0; i < Math.min(cardRepos.length, 4); i++) {
+  for (let i = 0; i < Math.min(cardRepos.length, 6); i++) {
     await writeDualTheme(`repo-card-${i}`, (m) => generateRepoCardSVG(cardRepos[i], m));
   }
 
