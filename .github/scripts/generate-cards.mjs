@@ -534,13 +534,13 @@ function wrapText(text, maxChars, maxLines = 2) {
 export function generateSectionHeaderSVG(title, mode = 'dark') {
   const t = THEMES[mode];
   const W = 900;
-  const H = 38;
+  const H = 42;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="${esc(title)}">
   <defs>
     <linearGradient id="rule-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.65"/>
-      <stop offset="45%" stop-color="${t.divider}" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.68"/>
+      <stop offset="48%" stop-color="${t.divider}" stop-opacity="0.45"/>
       <stop offset="100%" stop-color="${t.divider}" stop-opacity="0"/>
     </linearGradient>
   </defs>
@@ -551,9 +551,9 @@ export function generateSectionHeaderSVG(title, mode = 'dark') {
     @keyframes dotPulse { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
     @keyframes titleSlide { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
   </style>
-  <polygon class="dot-pulse" style="transform-origin: 10px 18px;" points="10,13 15,18 10,23 5,18" fill="${t.accent}"/>
-  <text x="24" y="22.5" class="mono title-in" font-size="13" font-weight="700" fill="${t.textSecondary}" letter-spacing="2.6">${esc(title.toUpperCase())}</text>
-  <line x1="4" y1="33" x2="${W - 4}" y2="33" stroke="url(#rule-${mode})" stroke-width="1"/>
+  <polygon class="dot-pulse" style="transform-origin: 10px 20px;" points="10,14.5 15.5,20 10,25.5 4.5,20" fill="${t.accent}"/>
+  <text x="26" y="25" class="mono title-in" font-size="14.5" font-weight="700" fill="${t.textSecondary}" letter-spacing="2.8">${esc(title.toUpperCase())}</text>
+  <line x1="4" y1="37" x2="${W - 4}" y2="37" stroke="url(#rule-${mode})" stroke-width="1"/>
 </svg>`;
 }
 
@@ -758,24 +758,35 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
 export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
   const W = 900;
-  const H = 520;
+  const H = 560;
   const cx = 450;
-  const cy = 276;
+  const cy = 290;
   const rand = mulberry32(1807);
 
+  // Two-tier animated starfield: twinkling dust + soft 4-point hero stars
   let stars = '';
-  for (let i = 0; i < 95; i++) {
+  for (let i = 0; i < 110; i++) {
     const x = Math.round(rand() * (W - 28) + 14);
     const y = Math.round(rand() * (H - 28) + 14);
-    const r = (rand() * 1.15 + 0.35).toFixed(2);
-    const baseOp = mode === 'dark' ? rand() * 0.55 + 0.14 : rand() * 0.25 + 0.08;
-    const cls = i % 6 === 0 ? ' class="twk"' : i % 11 === 0 ? ' class="twk-slow"' : '';
-    stars += `<circle cx="${x}" cy="${y}" r="${r}" fill="${t.starColor}" opacity="${baseOp.toFixed(2)}"${cls}/>`;
+    const r = (rand() * 1.2 + 0.4).toFixed(2);
+    const baseOp = mode === 'dark' ? rand() * 0.55 + 0.16 : rand() * 0.25 + 0.08;
+    if (i % 11 === 0) {
+      const sDelay = (rand() * 4).toFixed(1);
+      stars += `<g class="hero-star" style="transform-origin: ${x}px ${y}px; animation-delay: -${sDelay}s;">
+        <path d="M ${x} ${y - 4.2} L ${x + 1.1} ${y - 1.1} L ${x + 4.2} ${y} L ${x + 1.1} ${y + 1.1} L ${x} ${y + 4.2} L ${x - 1.1} ${y + 1.1} L ${x - 4.2} ${y} L ${x - 1.1} ${y - 1.1} Z" fill="${t.starColor}" opacity="${(baseOp + 0.2).toFixed(2)}"/>
+      </g>`;
+    } else {
+      const twkClasses = ['twk-a', 'twk-b', 'twk-c', ''];
+      const cls = twkClasses[i % twkClasses.length];
+      const delay = cls ? ` style="animation-delay: -${(rand() * 5).toFixed(1)}s;"` : '';
+      stars += `<circle cx="${x}" cy="${y}" r="${r}" fill="${t.starColor}" opacity="${baseOp.toFixed(2)}"${cls ? ` class="${cls}"` : ''}${delay}/>`;
+    }
   }
 
   const count = stats.languages.length;
-  const minRx = 122;
-  const maxRx = count <= 4 ? 320 : 368;
+  // Minimum rx=186 (ry=95) guarantees >= 15px clearance above the Sun rim even at 12 o'clock
+  const minRx = 186;
+  const maxRx = count <= 4 ? 364 : 398;
   const stepRx = count > 1 ? (maxRx - minRx) / (count - 1) : 0;
 
   let orbitRings = '';
@@ -785,11 +796,12 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 
   stats.languages.forEach((lang, i) => {
     const rx = Math.round(minRx + i * stepRx);
-    const ry = Math.round(rx * 0.45);
-    const radius = Math.max(15, Math.min(25, Math.round(14 + lang.rawPct * 0.28)));
-    const dur = 28 + i * 11;
+    const ry = Math.round(rx * 0.51);
+    const radius = Math.max(16, Math.min(25, Math.round(15 + lang.rawPct * 0.28)));
+    const dur = 30 + i * 9;
 
-    const theta0 = i * 2.399963 + 0.72;
+    // Even angular distribution at t=0 so no two planets bunch together
+    const theta0 = -Math.PI / 2 + (i * (2 * Math.PI)) / Math.max(1, count) + 0.42;
     const steps = 36;
     const kfFrames = [];
     for (let s = 0; s <= steps; s++) {
@@ -814,7 +826,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
       <stop offset="100%" stop-color="#04070e" stop-opacity="${mode === 'dark' ? '0.72' : '0.42'}"/>
     </radialGradient>`;
 
-    orbitRings += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${t.orbitStroke}" stroke-width="0.95" stroke-opacity="${t.orbitOpacity}" stroke-dasharray="2.5 5.5"/>`;
+    orbitRings += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${t.orbitStroke}" stroke-width="1" stroke-opacity="${t.orbitOpacity}" stroke-dasharray="2.5 5.5"/>`;
 
     const icon = LANG_ICONS[lang.name] || fallbackIcon(lang.name);
     const iconBox = radius * 1.18;
@@ -830,7 +842,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
         const angle = (m * (2 * Math.PI)) / moonCount + 0.65;
         const mx = (moonOrbitR * Math.cos(angle)).toFixed(1);
         const my = (moonOrbitR * Math.sin(angle)).toFixed(1);
-        moonDots += `<circle cx="${mx}" cy="${my}" r="2.1" fill="${t.moonColor}" opacity="0.9"/>`;
+        moonDots += `<circle cx="${mx}" cy="${my}" r="2.2" fill="${t.moonColor}" opacity="0.92"/>`;
       }
       const moonDur = 9 + i * 2;
       moons = `<g style="animation: moonSpin ${moonDur}s linear infinite;">${moonDots}</g>`;
@@ -842,14 +854,15 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
         <circle r="${radius}" fill="url(#${gradId})"/>
         <g transform="translate(${iconOffset.toFixed(2)}, ${iconOffset.toFixed(2)}) scale(${iconScale.toFixed(3)})">${icon}</g>
         ${moons}
-        <text y="${radius + 16}" text-anchor="middle" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(lang.name)} ${esc(lang.pctLabel)}</text>
+        <text y="${radius + 18}" text-anchor="middle" class="mono" font-size="13" font-weight="600" fill="${t.textPrimary}">${esc(lang.name)} ${esc(lang.pctLabel)}</text>
       </g>`;
   });
 
+  // Comets travel cleanly in the open outer sky corners without crossing planets
   const cometConfigs = [
-    { sx: 90, sy: 76, ex: 740, ey: 146, dur: 15, delay: -4, tailDx: -72, tailDy: -8 },
-    { sx: 70, sy: 410, ex: 640, ey: 472, dur: 19, delay: -9, tailDx: -70, tailDy: -8 },
-    { sx: 470, sy: 54, ex: 860, ey: 122, dur: 13, delay: -2, tailDx: -64, tailDy: -11 },
+    { sx: 36, sy: 132, ex: 320, ey: 66, dur: 14, delay: -5, tailDx: -68, tailDy: 16 },
+    { sx: 46, sy: 448, ex: 340, ey: 526, dur: 17, delay: -8, tailDx: -68, tailDy: -18 },
+    { sx: 575, sy: 68, ex: 855, ey: 134, dur: 13, delay: -3, tailDx: -66, tailDy: -15 },
   ];
 
   let cometKeyframes = '';
@@ -865,17 +878,17 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
     .comet-fly-${idx} { animation: cometSweep-${idx} ${cfg.dur}s linear ${cfg.delay}s infinite; }
     @keyframes cometSweep-${idx} {
       0% { transform: translate(${cfg.sx}px, ${cfg.sy}px); opacity: 0; }
-      10% { opacity: 0.95; }
-      85% { opacity: 0.95; }
+      10% { opacity: 0.96; }
+      85% { opacity: 0.96; }
       100% { transform: translate(${cfg.ex}px, ${cfg.ey}px); opacity: 0; }
     }`;
 
     comets += `
       <g class="comet-fly-${idx}" transform="translate(${midX}, ${midY})">
-        <line x1="${cfg.tailDx}" y1="${cfg.tailDy}" x2="0" y2="0" stroke="url(#cometTail-${mode})" stroke-width="2.1" stroke-linecap="round"/>
-        <circle cx="0" cy="0" r="3.2" fill="${t.cometColor}"/>
-        <circle cx="0" cy="0" r="6.5" fill="${t.cometColor}" fill-opacity="0.18"/>
-        <text x="10" y="4" class="mono" font-size="11.5" fill="${t.textSecondary}">${esc(label)}</text>
+        <line x1="${cfg.tailDx}" y1="${cfg.tailDy}" x2="0" y2="0" stroke="url(#cometTail-${mode})" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="3.4" fill="${t.cometColor}"/>
+        <circle cx="0" cy="0" r="7" fill="${t.cometColor}" fill-opacity="0.18"/>
+        <text x="11" y="4.5" class="mono" font-size="12.5" font-weight="500" fill="${t.textSecondary}">${esc(label)}</text>
       </g>`;
   });
 
@@ -889,7 +902,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 
     <linearGradient id="cometTail-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="${t.cometColor}" stop-opacity="0"/>
-      <stop offset="100%" stop-color="${t.cometColor}" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="${t.cometColor}" stop-opacity="0.92"/>
     </linearGradient>
 
     <clipPath id="sunAvatar-${mode}">
@@ -900,10 +913,16 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 
   <style>
     .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
-    .twk { animation: twinkle 4.2s ease-in-out infinite; }
-    .twk-slow { animation: twinkle 6.5s ease-in-out 1.4s infinite; }
+    .twk-a { animation: twinkle 3.1s ease-in-out infinite; }
+    .twk-b { animation: twinkle 4.4s ease-in-out infinite; }
+    .twk-c { animation: twinkle 5.8s ease-in-out infinite; }
+    .hero-star { animation: heroShimmer 3.6s ease-in-out infinite; }
     .sun-glow { transform-origin: ${cx}px ${cy}px; animation: sunPulse 5.5s ease-in-out infinite; }
-    @keyframes twinkle { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.88; } }
+    @keyframes twinkle { 0%, 100% { opacity: 0.14; } 50% { opacity: 0.94; } }
+    @keyframes heroShimmer {
+      0%, 100% { opacity: 0.35; transform: scale(0.78); }
+      50% { opacity: 1; transform: scale(1.24); }
+    }
     @keyframes sunPulse { 0%, 100% { opacity: 0.86; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1.035); } }
     @keyframes moonSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     ${orbitKeyframes}
@@ -912,7 +931,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 
   ${stars}
 
-  <text x="24" y="34" class="mono" font-size="13" fill="${t.textSecondary}" letter-spacing="2.4">SOLAR SYSTEM · @${esc(stats.login.toUpperCase())}</text>
+  <text x="24" y="34" class="mono" font-size="13.5" font-weight="600" fill="${t.textSecondary}" letter-spacing="2.4">SOLAR SYSTEM · @${esc(stats.login.toUpperCase())}</text>
 
   ${orbitRings}
 
@@ -927,7 +946,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   ${planets}
   ${comets}
 
-  <text x="${W - 24}" y="${H - 14}" text-anchor="end" class="mono" font-size="11" fill="${t.textMuted}">planets = languages · moons = repos · comets = recent pushes</text>
+  <text x="${W - 24}" y="${H - 14}" text-anchor="end" class="mono" font-size="11.5" fill="${t.textMuted}">planets = languages · moons = repos · comets = recent pushes</text>
 </svg>`;
 }
 
