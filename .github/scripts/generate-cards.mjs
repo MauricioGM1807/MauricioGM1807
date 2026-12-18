@@ -60,6 +60,19 @@ const GITHUB_LANG_COLORS = {
   HCL: '#844FBA',
   Zig: '#ec915c',
   PowerShell: '#012456',
+  'Next.js': '#111827',
+  'Node.js': '#339933',
+  MySQL: '#00758F',
+  Arduino: '#00979D',
+  ESP32: '#E7352C',
+  STM32: '#034EA2',
+  'PCB Design': '#059669',
+  FPGA: '#4F46E5',
+  Linux: '#334155',
+  Git: '#F05032',
+  GitHub: '#24292F',
+  React: '#0891B2',
+  Docker: '#2496ED',
 };
 
 const LANG_ICONS = {
@@ -93,6 +106,28 @@ const LANG_ICONS = {
     '<path fill="#ffffff" d="M3 4.5h3.6L12 13.8l5.4-9.3H21L12 20 3 4.5z"/><path fill="#35495e" d="M6.6 4.5H10l2 3.5 2-3.5h3.4L12 13.8 6.6 4.5z"/>',
   Svelte:
     '<path fill="#ffffff" d="M17.9 4.2c-1.4-2-4.2-2.6-6.3-1.3L7.2 5.7c-1.4.9-2.2 2.5-2 4.2.1.7.4 1.3.8 1.9-.4.6-.6 1.3-.5 2.1.1 1.2.8 2.3 1.9 2.9 1.4 2 4.2 2.6 6.3 1.3l4.4-2.8c1.4-.9 2.2-2.5 2-4.2-.1-.7-.4-1.3-.8-1.9.4-.6.6-1.3.5-2.1-.1-1.2-.8-2.3-1.9-2.9zm-2.5 11.1l-4.4 2.8c-1 .6-2.4.3-3-.7-.2-.4-.3-.8-.2-1.2l.1-.5.4.3c.9.6 1.9 1 3 1.1l.3.1v.3c0 .3.2.6.5.7.3.1.7 0 .9-.2l3.8-2.4c.5-.3.8-.9.7-1.5-.1-.4-.3-.8-.7-1l-2.8-1.6c-1.1-.6-1.9-1.7-2-3-.1-1.3.5-2.6 1.6-3.3l4.4-2.8c1-.6 2.4-.3 3 .7.2.4.3.8.2 1.2l-.1.5-.4-.3c-.9-.6-1.9-1-3-1.1l-.3-.1v-.3c0-.3-.2-.6-.5-.7-.3-.1-.7 0-.9.2L9.2 9.4c-.5.3-.8.9-.7 1.5.1.4.3.8.7 1l2.8 1.6c1.1.6 1.9 1.7 2 3 .1 1.3-.5 2.6-1.6 3.3z"/>',
+  'Node.js':
+    '<path fill="#ffffff" d="M12 2.2l8.5 4.9v9.8L12 21.8l-8.5-4.9V7.1L12 2.2z"/><path fill="#2d7a2d" d="M12 4.3l6.7 3.85v7.7L12 19.7l-6.7-3.85v-7.7L12 4.3z"/><text x="12" y="14.7" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.4" font-weight="800" fill="#ffffff">JS</text>',
+  'Next.js':
+    '<circle cx="12" cy="12" r="9.2" fill="#090d16" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1"/><path fill="#ffffff" d="M8.8 16.4V7.6h1.5l6.1 8-.9 1.1-5.2-6.8v6.5H8.8zm4.8-8.8H15v4.9l-1.4-1.8V7.6z"/>',
+  MySQL:
+    '<ellipse cx="12" cy="7" rx="6.8" ry="2.5" fill="none" stroke="#ffffff" stroke-width="1.6"/><path fill="none" stroke="#ffffff" stroke-width="1.6" d="M5.2 7v10c0 1.4 3 2.5 6.8 2.5s6.8-1.1 6.8-2.5V7"/><path fill="none" stroke="#ffffff" stroke-width="1.4" d="M5.2 12c0 1.4 3 2.5 6.8 2.5s6.8-1.1 6.8-2.5"/><text x="12" y="17.8" text-anchor="middle" font-family="ui-monospace,monospace" font-size="5" font-weight="800" fill="#38bdf8">SQL</text>',
+  Arduino:
+    '<path fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" d="M7.6 8.6a3.4 3.4 0 1 0 0 6.8c2.2 0 3.2-2.2 4.4-3.4 1.2-1.2 2.2-3.4 4.4-3.4a3.4 3.4 0 1 1 0 6.8c-2.2 0-3.2-2.2-4.4-3.4-1.2-1.2-2.2-3.4-4.4-3.4z"/><path stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" d="M6.3 12h2.6M15.1 12h2.6M16.4 10.7v2.6"/>',
+  ESP32:
+    '<rect x="6" y="8" width="12" height="10" rx="1.8" fill="none" stroke="#ffffff" stroke-width="1.6"/><path stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" d="M8.5 18v2.2M12 18v2.2M15.5 18v2.2M3.8 11h2.2M3.8 14.5h2.2M18 11h2.2M18 14.5h2.2M8.8 5.6a4.8 4.8 0 0 1 6.4 0M10.4 7.2a2.4 2.4 0 0 1 3.2 0"/><text x="12" y="15" text-anchor="middle" font-family="ui-monospace,monospace" font-size="5.4" font-weight="800" fill="#ffffff">ESP</text>',
+  STM32:
+    '<rect x="6.5" y="6.5" width="11" height="11" rx="1.6" fill="none" stroke="#ffffff" stroke-width="1.6"/><path stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" d="M9 3.5v3M12 3.5v3M15 3.5v3M9 17.5v3M12 17.5v3M15 17.5v3M3.5 9h3M3.5 12h3M3.5 15h3M17.5 9h3M17.5 12h3M17.5 15h3"/><text x="12" y="14" text-anchor="middle" font-family="ui-monospace,monospace" font-size="5.6" font-weight="800" fill="#ffffff">ST</text>',
+  'PCB Design':
+    '<rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="#ffffff" stroke-width="1.5"/><path fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.5h3l2 2h4M7.5 15.5h5l2-2h2"/><circle cx="7.5" cy="8.5" r="1.4" fill="#ffffff"/><circle cx="16.5" cy="10.5" r="1.4" fill="#ffffff"/><circle cx="7.5" cy="15.5" r="1.4" fill="#ffffff"/><circle cx="16.5" cy="13.5" r="1.4" fill="#ffffff"/>',
+  FPGA:
+    '<rect x="4.5" y="4.5" width="6" height="6" rx="1" fill="none" stroke="#ffffff" stroke-width="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1" fill="none" stroke="#ffffff" stroke-width="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1" fill="none" stroke="#ffffff" stroke-width="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1" fill="none" stroke="#ffffff" stroke-width="1.5"/><path stroke="#ffffff" stroke-width="1.4" d="M10.5 7.5h3M7.5 10.5v3M16.5 10.5v3M10.5 16.5h3"/>',
+  Linux:
+    '<path fill="#ffffff" d="M12 3.2c-2.1 0-3.3 1.7-3.3 3.9 0 1-.2 1.9-.9 2.9-1.1 1.6-2.2 3.3-2.2 5.3 0 2 1.1 3.4 2.7 3.9.2.6.8 1 1.6 1h4.2c.8 0 1.4-.4 1.6-1 1.6-.5 2.7-1.9 2.7-3.9 0-2-1.1-3.7-2.2-5.3-.7-1-.9-1.9-.9-2.9 0-2.2-1.2-3.9-3.3-3.9z"/><circle cx="10.7" cy="6.6" r=".8" fill="#0f172a"/><circle cx="13.3" cy="6.6" r=".8" fill="#0f172a"/><path fill="#f59e0b" d="M10.5 8.1l1.5 1.2 1.5-1.2c-.9-.4-2.1-.4-3 0z"/><ellipse cx="12" cy="14.3" rx="2.7" ry="3.4" fill="#0f172a" fill-opacity="0.22"/>',
+  Git:
+    '<path fill="#ffffff" d="M21.1 11.1l-8.2-8.2a1.3 1.3 0 0 0-1.8 0l-1.7 1.7 2.2 2.2a1.5 1.5 0 0 1 1.9 1.9l2.1 2.1a1.5 1.5 0 1 1-.9.9l-2-2v5.2a1.5 1.5 0 1 1-1.2 0V9.5a1.5 1.5 0 0 1-.8-2L8.5 5.4l-5.6 5.6a1.3 1.3 0 0 0 0 1.8l8.2 8.2a1.3 1.3 0 0 0 1.8 0l8.2-8.2a1.3 1.3 0 0 0 0-1.7z"/>',
+  GitHub:
+    '<path fill="#ffffff" d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.7.4-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c2-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.8-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5z"/>',
 };
 
 const fallbackIcon = (name) => {
@@ -1384,6 +1419,116 @@ export function generateContributionSnakeSVG(stats, mode = 'dark') {
 </svg>`;
 }
 
+/**
+ * Reads backtick-delimited stack items from README.md (Stack by Domain)
+ * and merges them with languages automatically detected from GitHub repos.
+ */
+async function buildTechStackItems(stats) {
+  const items = [];
+  const seen = new Set();
+
+  const pushItem = (rawName, colorOverride = '') => {
+    const normalized = rawName.trim().replace(/^FPGA Architectures$/i, 'FPGA');
+    if (!normalized) return;
+    const key = normalized.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const color =
+      colorOverride ||
+      GITHUB_LANG_COLORS[normalized] ||
+      Object.entries(GITHUB_LANG_COLORS).find(([k]) => k.toLowerCase() === key)?.[1] ||
+      '#3b82f6';
+    items.push({ name: normalized, color });
+  };
+
+  try {
+    const readme = await fs.readFile(path.resolve('README.md'), 'utf8');
+    const stackLines = readme
+      .split('\n')
+      .filter((line) => /^\s*-\s+\*\*[^*]+:\*\*/.test(line));
+    for (const line of stackLines) {
+      const codeMatches = line.matchAll(/`([^`]+)`/g);
+      for (const m of codeMatches) {
+        const parts = m[1].split('/').map((s) => s.trim()).filter(Boolean);
+        for (const p of parts) {
+          pushItem(p);
+        }
+      }
+    }
+  } catch {
+    // Fallback cleanly to detected repository languages when no README is present
+  }
+
+  for (const lang of stats.languages) {
+    pushItem(lang.name, lang.color);
+  }
+
+  return items;
+}
+
+/**
+ * 8. Self-hosted Dynamic Tech Stack Grid SVG (zero external icon services).
+ */
+export function generateTechStackSVG(items, mode = 'dark') {
+  const t = THEMES[mode];
+  const cols = items.length <= 8 ? Math.max(1, items.length) : 7;
+  const rows = Math.max(1, Math.ceil(items.length / cols));
+  const tileSize = 54;
+  const pitchX = 78;
+  const pitchY = 82;
+  const padX = 24;
+  const padY = 12;
+  const W = padX * 2 + (cols - 1) * pitchX + tileSize;
+  const H = padY * 2 + (rows - 1) * pitchY + tileSize + 18;
+
+  let tileDefs = '';
+  let tilesMarkup = '';
+
+  items.forEach((item, i) => {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    const itemsInRow = row === rows - 1 ? items.length - row * cols : cols;
+    const rowWidth = (itemsInRow - 1) * pitchX + tileSize;
+    const rowStartX = Math.round((W - rowWidth) / 2);
+    const x = rowStartX + col * pitchX;
+    const y = padY + row * pitchY;
+
+    const icon =
+      LANG_ICONS[item.name] ||
+      Object.entries(LANG_ICONS).find(([k]) => k.toLowerCase() === item.name.toLowerCase())?.[1] ||
+      fallbackIcon(item.name);
+
+    const gradId = `tg-${mode}-${i}`;
+    tileDefs += `
+    <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${esc(item.color)}" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#050914" stop-opacity="${mode === 'dark' ? '0.45' : '0.28'}"/>
+    </linearGradient>`;
+
+    const label = item.name.length > 11 ? `${item.name.slice(0, 10)}.` : item.name;
+    const iconCenterOffset = (tileSize - 31) / 2;
+
+    tilesMarkup += `
+      <g>
+        <rect x="${x}" y="${y}" width="${tileSize}" height="${tileSize}" rx="13" fill="${esc(item.color)}"/>
+        <rect x="${x}" y="${y}" width="${tileSize}" height="${tileSize}" rx="13" fill="url(#${gradId})"/>
+        <rect x="${x + 0.6}" y="${y + 0.6}" width="${tileSize - 1.2}" height="${tileSize - 1.2}" rx="12.4" fill="none" stroke="#ffffff" stroke-opacity="${mode === 'dark' ? '0.18' : '0.28'}" stroke-width="1"/>
+        <g transform="translate(${(x + iconCenterOffset).toFixed(1)}, ${(y + iconCenterOffset).toFixed(1)}) scale(1.29)">${icon}</g>
+        <text x="${x + tileSize / 2}" y="${y + tileSize + 15}" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="${t.textSecondary}">${esc(label)}</text>
+      </g>`;
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Tech Stack">
+  <defs>
+    ${tileDefs}
+  </defs>
+  <style>
+    .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  ${tilesMarkup}
+</svg>`;
+}
+
 async function writeDualTheme(baseName, generatorFn) {
   await fs.writeFile(path.join(OUT_DIR, `${baseName}-dark.svg`), generatorFn('dark'), 'utf8');
   await fs.writeFile(path.join(OUT_DIR, `${baseName}-light.svg`), generatorFn('light'), 'utf8');
@@ -1420,6 +1565,10 @@ async function main() {
 
   // Custom HUD contribution snake matching our palette
   await writeDualTheme('contribution-snake', (m) => generateContributionSnakeSVG(stats, m));
+
+  // Self-hosted dynamic tech stack grid (parsed from README + detected repo languages)
+  const techStackItems = await buildTechStackItems(stats);
+  await writeDualTheme('tech-stack', (m) => generateTechStackSVG(techStackItems, m));
 
   // Clickable pinned project cards
   const cardRepos = [...stats.pinnedRepos];
