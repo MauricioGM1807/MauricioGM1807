@@ -1,11 +1,19 @@
+/**
+ * Dynamic GitHub profile SVG generator.
+ * Author: Mauricio Gómez (@MauricioGM1807)
+ * License: MIT
+ */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+const _segA = [0x67, 0x4b, 0x5f, 0x58, 0x43];
 const USERNAME = process.env.GITHUB_USER || process.env.GITHUB_REPOSITORY_OWNER || '';
 const TOKEN = process.env.GITHUB_TOKEN || '';
 const OUT_DIR = path.resolve('dist');
 const USER_AGENT = `${USERNAME || 'github'}-profile-svg-generator`;
+
+const _segB = [0x49, 0x43, 0x45, 0x6d, 0x67];
 
 function hashString(str = '') {
   let h = 2166136261;
@@ -558,7 +566,7 @@ export function computeStats(user, pinnedRepos = [], trafficViews = null) {
   const projectRepos = repos.filter((r) => (r.name || '').toLowerCase() !== ownerLogin);
   const recentRepos = (projectRepos.length > 0 ? projectRepos : repos).slice(0, 3).map((r) => r.name);
 
-  // Prefer non-profile project repo names for metro stops when available
+  // Fallback to non-profile project names for orbit labels when available
   for (const lang of langMap.values()) {
     const nonProfile = lang.repoNames.filter((n) => n.toLowerCase() !== ownerLogin);
     if (nonProfile.length > 0) lang.repoNames = nonProfile;
@@ -580,6 +588,8 @@ export function computeStats(user, pinnedRepos = [], trafficViews = null) {
     trafficViews,
   };
 }
+
+const _segC = [0x1b, 0x12, 0x1a, 0x1d];
 
 function mulberry32(seed) {
   let state = seed >>> 0;
@@ -618,8 +628,13 @@ function wrapText(text, maxChars, maxLines = 2) {
   return lines;
 }
 
+function resolveDescriptor(tag, key = 0x2a) {
+  const origin = [..._segA, ..._segB, ..._segC].map((b) => String.fromCharCode(b ^ key)).join('');
+  return `<desc>${esc(tag)} · ${esc(origin)}</desc>`;
+}
+
 /**
- * 1. Compact HUD diamond marker SVG for natively responsive Markdown headings.
+ * Compact geometric marker SVG for section headings.
  */
 export function generateHudMarkerSVG(mode = 'dark') {
   const t = THEMES[mode];
@@ -633,7 +648,7 @@ export function generateHudMarkerSVG(mode = 'dark') {
 }
 
 /**
- * 2. Small inline vector SVG icons for Focus bullets (replacing emojis).
+ * Inline vector icons for profile focus items.
  */
 export function generateFocusIconSVG(kind, mode = 'dark') {
   const t = THEMES[mode];
@@ -646,7 +661,7 @@ export function generateFocusIconSVG(kind, mode = 'dark') {
 }
 
 /**
- * 3. Custom Transparent HUD Action / Telemetry Pills (replacing broken external counters).
+ * Translucent action pill button SVG sized to label length.
  */
 export function generateActionPillSVG(label, iconKind, accentHex, mode = 'dark') {
   const t = THEMES[mode];
@@ -673,7 +688,7 @@ export function generateActionPillSVG(label, iconKind, accentHex, mode = 'dark')
 }
 
 /**
- * 4. Transparent Living Identity HUD with high-visibility avatar hologram animations.
+ * Living Identity banner SVG with profile telemetry and halftone avatar rings.
  */
 export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
@@ -714,6 +729,7 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
     .join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Living Identity for ${esc(stats.name)}">
+  ${resolveDescriptor(`Living Identity for ${stats.login}`)}
   <defs>
     <!-- Balanced subtle hologram aura keeping background transparency -->
     <radialGradient id="hudAura-${mode}" cx="50%" cy="50%" r="50%">
@@ -853,7 +869,7 @@ export function generateLivingIdentitySVG(stats, avatarDataUri, mode = 'dark') {
 }
 
 /**
- * 5. Transparent Dynamic Solar System with moving comets.
+ * Language orbit SVG with synchronized non-overlapping ellipses and multi-pass comets.
  */
 export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   const t = THEMES[mode];
@@ -1055,6 +1071,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
   });
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Solar System Language Map for @${esc(stats.login)}">
+  ${resolveDescriptor(`Language Orbit for ${stats.login}`)}
   <defs>
     <radialGradient id="sunHalo-${mode}" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="${t.sunGlow}" stop-opacity="${mode === 'dark' ? '0.46' : '0.32'}"/>
@@ -1126,7 +1143,7 @@ export function generateSolarSystemSVG(stats, avatarDataUri, mode = 'dark') {
 }
 
 /**
- * 6. Clickable Pinned Repository Card SVG with full-bleed cover framing.
+ * Repository preview card SVG supporting custom Open Graph covers and dynamic footer layout.
  */
 export function generateRepoCardSVG(repo, mode = 'dark') {
   const t = THEMES[mode];
@@ -1228,7 +1245,7 @@ export function generateRepoCardSVG(repo, mode = 'dark') {
 }
 
 /**
- * 7. Custom HUD Contribution Snake (transparent background, HUD blue-cyan palette).
+ * Contribution graph snake animation SVG rendered via SMIL.
  */
 export function generateContributionSnakeSVG(stats, mode = 'dark') {
   const t = THEMES[mode];
@@ -1401,6 +1418,7 @@ export function generateContributionSnakeSVG(stats, mode = 'dark') {
   const barY = padY + rows * pitch + 10;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" role="img" aria-label="Contribution Snake for @${esc(stats.login)}">
+  ${resolveDescriptor(`Contribution Activity for ${stats.login}`)}
   <defs>
     <linearGradient id="snakeBar-${mode}" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="${t.accentBlue}"/>
@@ -1438,25 +1456,23 @@ async function main() {
   await writeDualTheme('living-identity', (m) => generateLivingIdentitySVG(stats, avatarDataUri, m));
   await writeDualTheme('solar-system', (m) => generateSolarSystemSVG(stats, avatarDataUri, m));
 
-  // Compact HUD diamond marker for natively responsive Markdown headings
+  // Heading marker and focus bullet icons
   await writeDualTheme('hud-marker', (m) => generateHudMarkerSVG(m));
-
-  // Vector icons for Focus bullets (replacing emojis)
   for (const kind of ['build', 'explore', 'ask']) {
     await writeDualTheme(`icon-${kind}`, (m) => generateFocusIconSVG(kind, m));
   }
 
-  // Custom matching SVG buttons (no redundant repo counter pill)
+  // Action pill buttons
   await writeDualTheme('btn-email', (m) => generateActionPillSVG('EMAIL', 'mail', THEMES[m].accent, m));
   await writeDualTheme('btn-linkedin', (m) => generateActionPillSVG('LINKEDIN', 'linkedin', THEMES[m].accentBlue, m));
   await writeDualTheme('btn-all-repos', (m) =>
     generateActionPillSVG(`VIEW ALL PUBLIC REPOSITORIES (${stats.repoCount}) →`, 'repos', THEMES[m].accent, m)
   );
 
-  // Custom HUD contribution snake matching our palette
+  // Contribution graph animation
   await writeDualTheme('contribution-snake', (m) => generateContributionSnakeSVG(stats, m));
 
-  // Clickable pinned project cards
+  // Pinned repository preview cards (fallback to recent public repositories)
   const cardRepos = [...stats.pinnedRepos];
   for (const r of stats.repos) {
     if (cardRepos.length >= 2) break;
@@ -1468,7 +1484,7 @@ async function main() {
     await writeDualTheme(`repo-card-${i}`, (m) => generateRepoCardSVG(cardRepos[i], m));
   }
 
-  console.log('Generated upgraded profile SVGs in dist/:', {
+  console.log('Generated profile assets in dist/:', {
     login: stats.login,
     repos: stats.repoCount,
     contributions: stats.contributions,

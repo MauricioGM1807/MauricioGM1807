@@ -1,4 +1,6 @@
-# GitHub Action for generating the contribution snake and dynamic profile SVGs.
+# Generates dynamic profile SVGs and the contribution snake, publishing artifacts to `output`.
+# Author: Mauricio Gómez (@MauricioGM1807)
+# License: MIT
 name: Generate Profile Assets
 
 on:
