@@ -12,13 +12,14 @@
 
 <br />
 
-<div align="center">
+<h3>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-overview-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-overview-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-overview-dark.svg" width="100%" alt="Engineering Focus" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" width="14" height="14" align="absmiddle" alt="" />
   </picture>
-</div>
+  &nbsp;Engineering Focus
+</h3>
 
 > **Electronics Engineering Student & Full-Stack Developer.** I build embedded systems, robotics hardware, and web platforms engineered for real-world operation.
 
@@ -49,13 +50,14 @@
 
 <br />
 
-<div align="center">
+<h3>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-orbit-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-orbit-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-orbit-dark.svg" width="100%" alt="Language Orbit" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" width="14" height="14" align="absmiddle" alt="" />
   </picture>
-</div>
+  &nbsp;Language Orbit
+</h3>
 
 <div align="center">
   <picture>
@@ -67,13 +69,14 @@
 
 <br />
 
-<div align="center">
+<h3>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-metro-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-metro-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-metro-dark.svg" width="100%" alt="Commit Metro" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" width="14" height="14" align="absmiddle" alt="" />
   </picture>
-</div>
+  &nbsp;Commit Metro
+</h3>
 
 <div align="center">
   <picture>
@@ -85,13 +88,14 @@
 
 <br />
 
-<div align="center">
+<h3>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-projects-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-projects-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-projects-dark.svg" width="100%" alt="Pinned Projects" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" width="14" height="14" align="absmiddle" alt="" />
   </picture>
-</div>
+  &nbsp;Pinned Projects
+</h3>
 
 <div align="center">
   <a href="https://github.com/RoboTec-ITCH/LineFollower-General-Lee-Version-2"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-0-dark.svg" width="420" alt="LineFollower-General-Lee-Version-2" /></picture></a>&nbsp;<a href="https://github.com/MauricioGM1807/AstraMemory"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-light.svg" /><img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/repo-card-1-dark.svg" width="420" alt="AstraMemory" /></picture></a>
@@ -105,13 +109,14 @@
 
 <br />
 
-<div align="center">
+<h3>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-stack-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-stack-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-stack-dark.svg" width="100%" alt="Stack by Domain" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" width="14" height="14" align="absmiddle" alt="" />
   </picture>
-</div>
+  &nbsp;Stack by Domain
+</h3>
 
 - **Embedded & Hardware:** `C / C++` · `ESP32` · `STM32` · `Arduino` · `PCB Design` · `FPGA Architectures`
 - **Web Full-Stack & Data:** `TypeScript` · `JavaScript` · `Next.js` · `Node.js` · `PHP` · `MySQL` · `HTML / CSS`
@@ -123,13 +128,14 @@
 
 <br />
 
-<div align="center">
+<h3>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-activity-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-activity-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-activity-dark.svg" width="100%" alt="Contribution Activity" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" width="14" height="14" align="absmiddle" alt="" />
   </picture>
-</div>
+  &nbsp;Contribution Activity
+</h3>
 
 <div align="center">
   <picture>
@@ -141,13 +147,14 @@
 
 <br />
 
-<div align="center">
+<h3>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-contact-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-contact-light.svg" />
-    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/section-contact-dark.svg" width="100%" alt="Contact" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-light.svg" />
+    <img src="https://raw.githubusercontent.com/MauricioGM1807/MauricioGM1807/output/hud-marker-dark.svg" width="14" height="14" align="absmiddle" alt="" />
   </picture>
-</div>
+  &nbsp;Contact
+</h3>
 
 <p align="center">
   Feel free to reach out for projects, opportunities, or collaboration.
