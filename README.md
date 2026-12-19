@@ -95,13 +95,33 @@
   &nbsp;Stack by Domain
 </h3>
 
-- **Embedded & Hardware:** `C / C++` · `ESP32` · `STM32` · `Arduino` · `PCB Design` · `FPGA Architectures`
-- **Web Full-Stack & Data:** `TypeScript` · `JavaScript` · `Next.js` · `Node.js` · `PHP` · `MySQL` · `HTML / CSS`
-- **Tooling & Environment:** `Python` · `C#` · `Linux` · `Git` · `GitHub`
+<div align="center">
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=c,cpp,cs,python,php,ts,js,nodejs,nextjs,html,css,mysql,arduino,linux,git,github" alt="Languages and Tools" />
+<p>
+  <strong>LANGUAGES</strong><br />
+  <img src="https://skillicons.dev/icons?i=c,cpp,cs,python,ts,js,php,html,css" alt="Languages" /><br />
+  <code>C</code> · <code>C++</code> · <code>C#</code> · <code>Python</code> · <code>TypeScript</code> · <code>JavaScript</code> · <code>PHP</code> · <code>HTML</code> · <code>CSS</code>
 </p>
+
+<p>
+  <strong>FRAMEWORKS &amp; RUNTIME</strong><br />
+  <img src="https://skillicons.dev/icons?i=nextjs,nodejs" alt="Frameworks and Runtime" /><br />
+  <code>Next.js</code> · <code>Node.js</code>
+</p>
+
+<p>
+  <strong>EMBEDDED &amp; HARDWARE</strong><br />
+  <img src="https://skillicons.dev/icons?i=arduino" alt="Embedded and Hardware" /><br />
+  <code>ESP32</code> · <code>STM32</code> · <code>Arduino</code> · <code>PCB Design</code> · <code>FPGA Architectures</code>
+</p>
+
+<p>
+  <strong>DATABASES &amp; TOOLS</strong><br />
+  <img src="https://skillicons.dev/icons?i=mysql,linux,git,github" alt="Databases and Tools" /><br />
+  <code>MySQL</code> · <code>Linux</code> · <code>Git</code> · <code>GitHub</code>
+</p>
+
+</div>
 
 <br />
 
