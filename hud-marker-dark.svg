@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" role="img" aria-hidden="true">
+  <style>
+    .pulse { transform-origin: 8px 8px; animation: markerPulse 3.2s ease-in-out infinite; }
+    @keyframes markerPulse { 0%, 100% { opacity: 0.55; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.08); } }
+  </style>
+  <polygon class="pulse" points="8,2 14,8 8,14 2,8" fill="#38bdf8"/>
+</svg>

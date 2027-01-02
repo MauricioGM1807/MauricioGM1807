@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 316 34" width="316" height="34" role="img" aria-label="VIEW ALL PUBLIC REPOSITORIES (3) →">
+  <style>
+    .mono { font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+  <rect x="1" y="1" width="314" height="32" rx="8" fill="#0f172a" fill-opacity="0.88" stroke="#1e293b" stroke-width="1.1"/>
+  <path d="M14.5 10.5h11a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5V12a1.5 1.5 0 0 1 1.5-1.5z" fill="none" stroke="#38bdf8" stroke-width="1.5"/><path d="M13 14.5h14" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="36" y="21" class="mono" font-size="11.5" font-weight="600" fill="#f1f5f9" letter-spacing="0.6">VIEW ALL PUBLIC REPOSITORIES (3) →</text>
+</svg>
